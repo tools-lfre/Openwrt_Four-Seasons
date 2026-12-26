@@ -28,14 +28,16 @@
 | 界面模式 | 金边 | 香槟金 / 玫瑰金 / 古铜金 / 浅金 / 深金层次，暖金渐变、金属光泽流光、统一金色边框与按钮 |
 | 四季主题 | 春 | **绯樱翠影**：深翡翠墨绿舞台 + 高饱和绯樱 / 嫩芽极光、露水与醒目樱粉花瓣 |
 | 四季主题 | 夏 | **深海晴光**：深海蓝舞台 + 青碧 / 阳光金光场、晶莹水珠、涟漪与发光气泡 |
-| 四季主题 | 秋 | **枫焰琥珀**：深焦糖棕舞台 + 枫红 / 焦糖橙光场、高饱和枫叶与暖光顶边 |
-| 四季主题 | 冬 | **Arctic Aurora**：午夜靛蓝极光舞台 + 冰蓝镜面玻璃卡片、亮白雪脊 / 冰棱与三层景深六角雪花，纯白雪花与深色背景形成强对比 |
+| 四季主题 | 秋 | **枫焰琥珀**：深焦糖棕舞台 + 枫红 / 焦糖橙光场与高饱和枫叶 |
+| 四季主题 | 冬 | **Arctic Aurora**：午夜靛蓝极光舞台 + 三层景深六角雪花，纯白雪花与深色背景形成强对比 |
+
+**数据优先原则（v1.6 起）**：仪表盘数据卡片与图表完全沿用原版渲染——不添加 `::before/::after` 季节装饰、不覆盖卡片边框与阴影、不改写 `.ikuai-home` / `.fcm-dash` 令牌、不写卡片内联样式、不用 `MutationObserver` 监听遥测刷新；粒子画布与氛围层位于内容下层（`z-index: -1`）并节流至约 20fps，为数据刷新留足 CPU 余量。四季氛围体现在侧栏、顶栏、背景光场与背景粒子。
 
 实现位于独立叠加层，不改动上游 CSS：
 
-- `package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.css`：7 套完整令牌（含仪表盘 `--fcm-*` / `--ik-*` 与登录页 `--fwx-login-*`）、1px 镜面高光描边与细颗粒光场、卡片季节装饰、左侧栏弹出面板（Liquid Glass 质感）、移动端头部主题适配与减少动效降级。
-- `package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.js`：中国节气判定、主题状态机、切换器渲染/事件/状态三件套、随机装饰参数与单画布景深粒子引擎（页面隐藏自动暂停，尊重 `prefers-reduced-motion`）。
-- 预览与验证：`demo/fourseasons-preview.html`、`tests/verify_fourseasons.py`（无头浏览器渲染测量 7 套主题的对比度、几何边界、左侧弹窗位置、9 个节气边界日期、切换器状态、120 次快速切换、125 张卡片、移动端与减少动效场景）。
+- `package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.css`：7 套完整令牌（含登录页 `--fwx-login-*`）、背景光场与细颗粒光场、左侧栏弹出面板（Liquid Glass 质感）、移动端头部主题适配与减少动效降级。
+- `package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.js`：中国节气判定、主题状态机、切换器渲染/事件/状态三件套与单画布景深粒子引擎（页面隐藏自动暂停，尊重 `prefers-reduced-motion`）。
+- 预览与验证：`demo/fourseasons-preview.html`、`tests/verify_fourseasons.py`（无头浏览器渲染测量 7 套主题的对比度、几何边界、卡片原版一致性、粒子层级、左侧弹窗位置、9 个节气边界日期、切换器状态、120 次快速切换、125 张卡片、移动端与减少动效场景）。
 
 ---
 

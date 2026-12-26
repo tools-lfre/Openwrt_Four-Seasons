@@ -61,32 +61,43 @@ def main():
             and t['activeOptions'] == 1
             and t['cardRight'] <= t['viewportRight']
         )
+        base = data['themes']['dark' if t['darkmode'] == 'true' else 'light']
+        pristine = (
+            not t['cardBefore']
+            and t['cardBeforeHeight'] == 0
+            and t['cardAfterHeight'] == 0
+            and t['cardInlineStyle'] == ''
+            and t['cardBorder'] == base['cardBorder']
+            and t['cardShadow'] == base['cardShadow']
+        )
         if mode in ('light', 'dark'):
-            ok = ok and not t['canvas'] and not t['cardBefore']
+            ok = ok and pristine and not t['canvas']
         else:
-            ok = ok and t['canvas'] and t['bgImage'] and t['cardBefore']
+            ok = ok and pristine and t['canvas'] and t['bgImage'] \
+                and t['canvasZ'] == '-1' and t['bodyAfterZ'] in ('-1', 'auto')
         if not ok:
             failures.append(mode)
         print(
             f"  [{'OK' if ok else 'FAIL'}] {mode:7s} "
             f"contrast(card/bg)={t['inkContrastOnCard']}/{t['inkContrastOnBg']} "
-            f"deco(h)={t['cardBeforeHeight']} canvas={t['canvas']} "
-            f"overflow={t['controlOverflow']} darkmode={t['darkmode']}"
+            f"cardDeco={t['cardBeforeHeight']}/{t['cardAfterHeight']} "
+            f"canvasZ={t['canvasZ']} overflow={t['controlOverflow']} darkmode={t['darkmode']}"
         )
 
     w = data['themes']['winter']
     winter_ok = (
-        w['cardBeforeHeight'] <= 12
-        and w['cardAfterHeight'] <= 8
+        w['cardBeforeHeight'] == 0
+        and w['cardAfterHeight'] == 0
         and w['snowAnimName'] == 'none'
         and not w['snowAnimTransform']
+        and w['canvasZ'] == '-1'
     )
     print(
-        f"  [{'OK' if winter_ok else 'FAIL'}] winter snow cap compact & static: "
-        f"cap={w['cardBeforeHeight']}px icicle={w['cardAfterHeight']}px anim={w['snowAnimName']}"
+        f"  [{'OK' if winter_ok else 'FAIL'}] winter: zero card snow, particles behind content: "
+        f"deco={w['cardBeforeHeight']}/{w['cardAfterHeight']}px canvasZ={w['canvasZ']}"
     )
     if not winter_ok:
-        failures.append('winter-snow-cap')
+        failures.append('winter-data-pristine')
 
     print('=== interactive & stress ===')
     s = data['stress']
@@ -109,10 +120,16 @@ def main():
         failures.append('rapid')
 
     mc = s['manyCards']
-    mc_ok = mc['count'] == 125 and bool(s['decoratedLeafX'])
-    print(f"  [{'OK' if mc_ok else 'FAIL'}] 126 cards decoration: {mc}")
+    mc_ok = mc['count'] == 125 and mc['styledCards'] == 0 and s['cardInlineStyles'] == 0
+    print(f"  [{'OK' if mc_ok else 'FAIL'}] 126 data cards untouched (zero inline styles): {mc}")
     if not mc_ok:
         failures.append('manyCards')
+
+    js_src = (ROOT / 'package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.js').read_text(encoding='utf-8')
+    no_mo = 'new MutationObserver' not in js_src
+    print(f"  [{'OK' if no_mo else 'FAIL'}] no MutationObserver layout thrash on telemetry refresh")
+    if not no_mo:
+        failures.append('no_mutation_observer')
 
     pg = s['panelGeometry']
     pg_ok = pg['left'] <= 20 and pg['right'] <= pg['viewport'] and pg['width'] >= 240

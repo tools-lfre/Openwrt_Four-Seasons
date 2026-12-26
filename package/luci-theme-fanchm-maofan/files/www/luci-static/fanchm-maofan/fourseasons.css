@@ -7,8 +7,6 @@
 
 :root {
 	--fs-bg-image: none;
-	--fs-cap-h: 0px;
-	--fs-card-edge: transparent;
 	--fs-sheen: none;
 }
 
@@ -521,50 +519,12 @@ html[data-fs-theme] .mf-login-body {
 		var(--fs-bg-image);
 }
 
-/* Dashboard token bridges (loaded AFTER node CSS) */
-html[data-fs-theme] .fcm-dash {
-	--fcm-bg: var(--mf-bg);
-	--fcm-panel: var(--mf-card);
-	--fcm-panel-2: var(--mf-card-subtle);
-	--fcm-border: var(--mf-border);
-	--fcm-text: var(--mf-ink);
-	--fcm-muted: var(--mf-muted);
-	--fcm-blue: var(--mf-accent);
-	--fcm-green: var(--mf-green);
-	--fcm-purple: var(--mf-accent);
-	--fcm-orange: var(--mf-yellow);
-	--fcm-red: var(--mf-danger);
-}
-
-html[data-fs-theme] .ikuai-home {
-	--ik-bg: var(--mf-bg);
-	--ik-panel: var(--mf-card);
-	--ik-panel-2: var(--mf-card-subtle);
-	--ik-border: var(--mf-border);
-	--ik-text: var(--mf-ink);
-	--ik-muted: var(--mf-muted);
-	--ik-blue: var(--mf-accent);
-	--ik-green: var(--mf-green);
-	--ik-orange: var(--mf-yellow);
-	--ik-red: var(--mf-danger);
-	--ik-gray: var(--border-color-high);
-}
+/* Data-first: .fcm-dash and .ikuai-home keep their original token sets so
+   dashboard cards, charts and numbers render exactly as in the base theme. */
 
 /* ==========================================================================
-   Gold mode — metallic borders, warm gradient headings, gentle sheen
+   Gold mode — metallic chrome on shell only; data cards stay pristine
    ========================================================================== */
-html[data-fs-theme="gold"] #maincontent .cbi-map,
-html[data-fs-theme="gold"] #maincontent .cbi-section,
-html[data-fs-theme="gold"] #maincontent .mf-dashboard .mf-card,
-html[data-fs-theme="gold"] #maincontent .mf-card,
-html[data-fs-theme="gold"] #maincontent .maf-card,
-html[data-fs-theme="gold"] #maincontent .maf-kpi,
-html[data-fs-theme="gold"] #maincontent .fcm-card,
-html[data-fs-theme="gold"] #maincontent .ikuai-card {
-	border: 1px solid #d5b272;
-	box-shadow: var(--mf-shadow), inset 0 1px 0 rgba(255, 250, 232, .9);
-}
-
 html[data-fs-theme="gold"] body > header {
 	border-right: 1px solid #d5b272;
 	box-shadow: 2px 0 16px rgba(169, 121, 43, .10);
@@ -572,26 +532,8 @@ html[data-fs-theme="gold"] body > header {
 
 html[data-fs-theme="gold"] header .brand,
 html[data-fs-theme="gold"] .cbi-section .cbi-section-title,
-html[data-fs-theme="gold"] .maf-head,
-html[data-fs-theme="gold"] .ikuai-card-head {
+html[data-fs-theme="gold"] .maf-head {
 	border-color: #e2c995;
-}
-
-html[data-fs-theme="gold"] #maincontent .cbi-section::before,
-html[data-fs-theme="gold"] #maincontent .mf-card::before,
-html[data-fs-theme="gold"] #maincontent .maf-card::before,
-html[data-fs-theme="gold"] #maincontent .fcm-card::before,
-html[data-fs-theme="gold"] #maincontent .ikuai-card::before {
-	content: "";
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: 0;
-	height: 3px;
-	border-radius: inherit inherit 0 0;
-	pointer-events: none;
-	background: linear-gradient(90deg, #a9782b, #e8cb8c 28%, #b8893c 52%, #f2dfae 76%, #996b24);
-	opacity: .9;
 }
 
 html[data-fs-theme="gold"] .cbi-button.important,
@@ -604,46 +546,10 @@ html[data-fs-theme="gold"] .mf-mode-btn.is-active {
 }
 
 /* ==========================================================================
-   Seasonal card decoration — single shared card selector
+   Data-first policy: no pseudo-element decoration, border or shadow override
+   is applied to dashboard/data cards. The original theme owns their rendering.
+   Fine film grain sits behind content (negative z-index), never over data.
    ========================================================================== */
-html[data-fs-theme="spring"] #maincontent .cbi-map,
-html[data-fs-theme="spring"] #maincontent .cbi-section,
-html[data-fs-theme="spring"] #maincontent .mf-dashboard .mf-card,
-html[data-fs-theme="spring"] #maincontent .mf-card,
-html[data-fs-theme="spring"] #maincontent .maf-card,
-html[data-fs-theme="spring"] #maincontent .maf-kpi,
-html[data-fs-theme="spring"] #maincontent .fcm-card,
-html[data-fs-theme="spring"] #maincontent .ikuai-card,
-html[data-fs-theme="summer"] #maincontent .cbi-map,
-html[data-fs-theme="summer"] #maincontent .cbi-section,
-html[data-fs-theme="summer"] #maincontent .mf-dashboard .mf-card,
-html[data-fs-theme="summer"] #maincontent .mf-card,
-html[data-fs-theme="summer"] #maincontent .maf-card,
-html[data-fs-theme="summer"] #maincontent .maf-kpi,
-html[data-fs-theme="summer"] #maincontent .fcm-card,
-html[data-fs-theme="summer"] #maincontent .ikuai-card,
-html[data-fs-theme="autumn"] #maincontent .cbi-map,
-html[data-fs-theme="autumn"] #maincontent .cbi-section,
-html[data-fs-theme="autumn"] #maincontent .mf-dashboard .mf-card,
-html[data-fs-theme="autumn"] #maincontent .mf-card,
-html[data-fs-theme="autumn"] #maincontent .maf-card,
-html[data-fs-theme="autumn"] #maincontent .maf-kpi,
-html[data-fs-theme="autumn"] #maincontent .fcm-card,
-html[data-fs-theme="autumn"] #maincontent .ikuai-card,
-html[data-fs-theme="winter"] #maincontent .cbi-map,
-html[data-fs-theme="winter"] #maincontent .cbi-section,
-html[data-fs-theme="winter"] #maincontent .mf-dashboard .mf-card,
-html[data-fs-theme="winter"] #maincontent .mf-card,
-html[data-fs-theme="winter"] #maincontent .maf-card,
-html[data-fs-theme="winter"] #maincontent .maf-kpi,
-html[data-fs-theme="winter"] #maincontent .fcm-card,
-html[data-fs-theme="winter"] #maincontent .ikuai-card {
-	position: relative;
-	border: 1px solid var(--mf-border);
-	box-shadow: var(--mf-shadow);
-}
-
-/* Fine film grain over the aurora field (also hides gradient banding) */
 html[data-fs-theme="spring"] body::after,
 html[data-fs-theme="summer"] body::after,
 html[data-fs-theme="autumn"] body::after,
@@ -651,177 +557,19 @@ html[data-fs-theme="winter"] body::after {
 	content: "";
 	position: fixed;
 	inset: 0;
-	z-index: 0;
+	z-index: -1;
 	pointer-events: none;
 	opacity: .06;
 	background-image: radial-gradient(rgba(255, 255, 255, .9) .5px, transparent .5px);
 	background-size: 4px 4px;
 }
 
-/* Spring: morning dew + vivid sakura blossom edge */
-html[data-fs-theme="spring"] #maincontent .cbi-section::before,
-html[data-fs-theme="spring"] #maincontent .mf-card::before,
-html[data-fs-theme="spring"] #maincontent .maf-card::before,
-html[data-fs-theme="spring"] #maincontent .fcm-card::before,
-html[data-fs-theme="spring"] #maincontent .ikuai-card::before {
-	content: "";
-	position: absolute;
-	inset: 0 0 auto 0;
-	height: 18px;
-	border-radius: inherit inherit 0 0;
-	pointer-events: none;
-	background:
-		radial-gradient(circle 4px at 12% 6px, rgba(255, 255, 255, 1) 0 40%, rgba(52, 211, 153, .65) 75%, transparent 100%),
-		radial-gradient(circle 2.5px at 29% 10px, rgba(255, 255, 255, .95) 0 40%, rgba(52, 211, 153, .55) 80%, transparent 100%),
-		radial-gradient(circle 3px at 68% 7px, rgba(255, 255, 255, .98) 0 40%, rgba(52, 211, 153, .58) 80%, transparent 100%),
-		radial-gradient(circle 2px at 86% 12px, rgba(255, 255, 255, .95) 0 40%, transparent 100%),
-		linear-gradient(90deg, rgba(16, 185, 129, .48), rgba(244, 63, 94, .38) 60%, rgba(52, 211, 153, .32));
-}
-
-html[data-fs-theme="spring"] #maincontent .cbi-section::after,
-html[data-fs-theme="spring"] #maincontent .mf-card::after,
-html[data-fs-theme="spring"] #maincontent .maf-card::after,
-html[data-fs-theme="spring"] #maincontent .fcm-card::after,
-html[data-fs-theme="spring"] #maincontent .ikuai-card::after {
-	content: "";
-	position: absolute;
-	top: -3px;
-	right: 14px;
-	width: 20px;
-	height: 15px;
-	pointer-events: none;
-	opacity: .95;
-	background: radial-gradient(ellipse at 40% 40%, #ff9bb8 0 55%, #f43f5e 100%);
-	box-shadow: 0 0 12px rgba(244, 63, 94, .45);
-	border-radius: 65% 35% 60% 40% / 55% 60% 40% 45%;
-	transform: rotate(var(--fs-deco-rot, 18deg));
-}
-
-/* Summer: crystal droplets, ice gloss and water ripples */
-html[data-fs-theme="summer"] #maincontent .cbi-section::before,
-html[data-fs-theme="summer"] #maincontent .mf-card::before,
-html[data-fs-theme="summer"] #maincontent .maf-card::before,
-html[data-fs-theme="summer"] #maincontent .fcm-card::before,
-html[data-fs-theme="summer"] #maincontent .ikuai-card::before {
-	content: "";
-	position: absolute;
-	inset: 0 0 auto 0;
-	height: 20px;
-	border-radius: inherit inherit 0 0;
-	pointer-events: none;
-	background:
-		radial-gradient(ellipse 6px 4px at 16% 8px, rgba(255, 255, 255, 1) 0 40%, rgba(34, 211, 238, .72) 78%, transparent 100%),
-		radial-gradient(ellipse 4px 3px at 44% 11px, rgba(255, 255, 255, .98) 0 40%, rgba(34, 211, 238, .62) 80%, transparent 100%),
-		radial-gradient(ellipse 5px 3.5px at 78% 7px, rgba(255, 255, 255, 1) 0 40%, rgba(34, 211, 238, .68) 78%, transparent 100%),
-		linear-gradient(180deg, rgba(125, 211, 252, .52), rgba(34, 211, 238, .18) 60%, transparent);
-}
-
-html[data-fs-theme="summer"] #maincontent .cbi-section::after,
-html[data-fs-theme="summer"] #maincontent .mf-card::after,
-html[data-fs-theme="summer"] #maincontent .maf-card::after,
-html[data-fs-theme="summer"] #maincontent .fcm-card::after,
-html[data-fs-theme="summer"] #maincontent .ikuai-card::after {
-	content: "";
-	position: absolute;
-	top: 4px;
-	right: 10px;
-	width: 26px;
-	height: 14px;
-	pointer-events: none;
-	opacity: .90;
-	border-radius: 50%;
-	border: 1px solid rgba(103, 232, 249, .75);
-	box-shadow: 0 0 0 3px rgba(34, 211, 238, .24), 0 0 14px rgba(34, 211, 238, .35);
-	animation: fs-ripple 4.8s ease-in-out infinite;
-}
-
-/* Autumn: morning frost, dry leaf corner and warm glow */
-html[data-fs-theme="autumn"] #maincontent .cbi-section::before,
-html[data-fs-theme="autumn"] #maincontent .mf-card::before,
-html[data-fs-theme="autumn"] #maincontent .maf-card::before,
-html[data-fs-theme="autumn"] #maincontent .fcm-card::before,
-html[data-fs-theme="autumn"] #maincontent .ikuai-card::before {
-	content: "";
-	position: absolute;
-	inset: 0 0 auto 0;
-	height: 16px;
-	border-radius: inherit inherit 0 0;
-	pointer-events: none;
-	background:
-		linear-gradient(90deg, rgba(251, 146, 60, .46), rgba(220, 38, 38, .32) 45%, rgba(245, 158, 11, .14)),
-		linear-gradient(180deg, rgba(253, 186, 116, .24), transparent);
-}
-
-html[data-fs-theme="autumn"] #maincontent .cbi-section::after,
-html[data-fs-theme="autumn"] #maincontent .mf-card::after,
-html[data-fs-theme="autumn"] #maincontent .maf-card::after,
-html[data-fs-theme="autumn"] #maincontent .fcm-card::after,
-html[data-fs-theme="autumn"] #maincontent .ikuai-card::after {
-	content: "";
-	position: absolute;
-	top: 2px;
-	left: var(--fs-leaf-x, 82%);
-	width: 21px;
-	height: 16px;
-	pointer-events: none;
-	opacity: .98;
-	background: linear-gradient(135deg, #fbbf24, #f97316 45%, #dc2626 100%);
-	filter: drop-shadow(0 0 8px rgba(249, 115, 22, .55));
-	clip-path: polygon(50% 0, 68% 22%, 100% 32%, 74% 62%, 58% 100%, 42% 62%, 0 32%, 32% 22%);
-	transform: rotate(var(--fs-leaf-rot, 25deg));
-}
-
-/* Winter: natural snow accumulation with slow drift & melt + icicles */
-html[data-fs-theme="winter"] #maincontent .cbi-section::before,
-html[data-fs-theme="winter"] #maincontent .mf-card::before,
-html[data-fs-theme="winter"] #maincontent .maf-card::before,
-html[data-fs-theme="winter"] #maincontent .fcm-card::before,
-html[data-fs-theme="winter"] #maincontent .ikuai-card::before {
-	content: "";
-	position: absolute;
-	inset: 0 0 auto 0;
-	height: var(--fs-snow-h, 5px);
-	opacity: var(--fs-snow-op, .9);
-	border-radius: inherit inherit 40% 40% / inherit inherit 60% 60%;
-	pointer-events: none;
-	z-index: 1;
-	/* No keyframe animation: snow only grows slowly on landing and melts slowly,
-	   so card borders stay rock-solid while dashboard numbers refresh. */
-	transition: height 7s linear, opacity 7s linear;
-	background:
-		radial-gradient(ellipse 18px calc(var(--fs-snow-h, 5px) * 1.1) at 8% 0, rgba(255, 255, 255, .98), rgba(224, 242, 254, .82) 70%, transparent 100%),
-		radial-gradient(ellipse 24px calc(var(--fs-snow-h, 5px) * 1.3) at 26% 0, rgba(255, 255, 255, .98), rgba(224, 242, 254, .82) 70%, transparent 100%),
-		radial-gradient(ellipse 20px calc(var(--fs-snow-h, 5px) * 1.15) at 47% 0, rgba(255, 255, 255, .98), rgba(224, 242, 254, .82) 70%, transparent 100%),
-		radial-gradient(ellipse 26px calc(var(--fs-snow-h, 5px) * 1.28) at 71% 0, rgba(255, 255, 255, .98), rgba(224, 242, 254, .82) 70%, transparent 100%),
-		radial-gradient(ellipse 19px calc(var(--fs-snow-h, 5px) * 1.05) at 92% 0, rgba(255, 255, 255, .96), rgba(224, 242, 254, .78) 70%, transparent 100%),
-		linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, rgba(186, 230, 253, .32) 68%, transparent);
-}
-
-html[data-fs-theme="winter"] #maincontent .cbi-section::after,
-html[data-fs-theme="winter"] #maincontent .mf-card::after,
-html[data-fs-theme="winter"] #maincontent .maf-card::after,
-html[data-fs-theme="winter"] #maincontent .fcm-card::after,
-html[data-fs-theme="winter"] #maincontent .ikuai-card::after {
-	content: "";
-	position: absolute;
-	top: 0;
-	right: 14px;
-	width: 28px;
-	height: 8px;
-	pointer-events: none;
-	opacity: .8;
-	background:
-		linear-gradient(180deg, #e0f2fe, rgba(125, 211, 252, .12)) 3px 0 / 2px 5px no-repeat,
-		linear-gradient(180deg, #ffffff, rgba(125, 211, 252, .12)) 10px 0 / 2px 8px no-repeat,
-		linear-gradient(180deg, #e0f2fe, rgba(125, 211, 252, .12)) 18px 0 / 2px 4px no-repeat;
-}
-
-/* Arctic cold low fog & irregular aurora haze (no cheap repeating dot grid) */
+/* Arctic cold low fog & irregular aurora haze (behind all content) */
 html[data-fs-theme="winter"] body::before {
 	content: "";
 	position: fixed;
 	inset: 0;
-	z-index: 0;
+	z-index: -1;
 	pointer-events: none;
 	opacity: .85;
 	background:
@@ -831,7 +579,7 @@ html[data-fs-theme="winter"] body::before {
 }
 
 /* ==========================================================================
-   Ambient particle canvas
+   Ambient particle canvas — strictly behind content, never over data cards
    ========================================================================== */
 #fs-ambient {
 	position: fixed;
@@ -839,7 +587,7 @@ html[data-fs-theme="winter"] body::before {
 	width: 100%;
 	height: 100%;
 	pointer-events: none;
-	z-index: 700;
+	z-index: -1;
 }
 
 /* ==========================================================================
@@ -1037,11 +785,6 @@ html[data-fs-theme="autumn"] .fs-panel { border-top-color: rgba(251, 146, 60, .7
 @keyframes fs-gold-sheen {
 	0%, 55% { background-position: 160% 0, 0 0; }
 	100% { background-position: -60% 0, 0 0; }
-}
-
-@keyframes fs-ripple {
-	0%, 100% { transform: scale(.88); opacity: .45; }
-	50% { transform: scale(1.12); opacity: .72; }
 }
 
 @keyframes fs-pop-in {

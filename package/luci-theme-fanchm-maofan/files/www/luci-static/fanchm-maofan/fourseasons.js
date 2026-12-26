@@ -1,6 +1,8 @@
 /*
  * Openwrt_Four Seasons — theme controller & seasonal ambient engine.
  * Single source of truth for visual mode: html[data-fs-theme].
+ * Data-first policy: dashboard cards are never touched, observed or decorated;
+ * ambient particles render strictly behind content at low frequency.
  * Compatible with the existing maofan light/dark controls and settings modal.
  */
 (function() {
@@ -86,119 +88,13 @@
 	var height = 0;
 	var dpr = 1;
 	var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-	var cardVarsTimer = 0;
-	var snowTargets = [];
-	var snowGeoTs = 0;
-	var snowMeltTs = 0;
-	var snowFlushTs = 0;
 
-	/* ------------------------------------------------------------------
-	 * Randomised per-card decoration (snow pile, leaf position, petal tilt)
-	 * ------------------------------------------------------------------ */
 	function rand(min, max) {
 		return min + Math.random() * (max - min);
 	}
 
-	function decorateCards() {
-		var theme = current;
-		var cards = document.querySelectorAll(
-			'#maincontent .cbi-map, #maincontent .cbi-section, ' +
-			'#maincontent .mf-dashboard .mf-card, #maincontent .mf-card, ' +
-			'#maincontent .maf-card, #maincontent .maf-kpi, ' +
-			'#maincontent .fcm-card, #maincontent .ikuai-card'
-		);
-		snowTargets = [];
-		for (var i = 0; i < cards.length; i++) {
-			var el = cards[i];
-			if (theme === 'winter') {
-				// Decoration is initialized once per card element. LuCI dashboard
-				// refreshes mutate DOM constantly; re-randomising here would make
-				// the snow border jump every time a number updates.
-				if (el.__fsSnowInit !== true) {
-					el.__fsSnowInit = true;
-					el.__fsSnowAcc = 0;
-					el.style.setProperty('--fs-snow-h', '4.0px');
-					el.style.setProperty('--fs-snow-op', '.86');
-					el.style.removeProperty('--fs-snow-dur');
-					el.style.removeProperty('--fs-snow-delay');
-				}
-				var r = el.getBoundingClientRect();
-				if (r.width > 40 && r.height > 20 && r.top > -30 && r.top < height)
-					snowTargets.push({ el: el, left: r.left, right: r.right, top: r.top });
-			} else if (theme === 'autumn') {
-				if (el.__fsDecoInit !== 'autumn') {
-					el.__fsDecoInit = 'autumn';
-					el.style.setProperty('--fs-leaf-x', rand(66, 92).toFixed(1) + '%');
-					el.style.setProperty('--fs-leaf-rot', rand(-45, 55).toFixed(1) + 'deg');
-				}
-				el.style.removeProperty('--fs-snow-op');
-			} else if (theme === 'spring') {
-				if (el.__fsDecoInit !== 'spring') {
-					el.__fsDecoInit = 'spring';
-					el.style.setProperty('--fs-deco-rot', rand(-35, 45).toFixed(1) + 'deg');
-				}
-				el.style.removeProperty('--fs-snow-op');
-			} else {
-				el.__fsDecoInit = '';
-				el.style.removeProperty('--fs-snow-h');
-				el.style.removeProperty('--fs-snow-op');
-				el.style.removeProperty('--fs-snow-dur');
-				el.style.removeProperty('--fs-snow-delay');
-				el.style.removeProperty('--fs-leaf-x');
-				el.style.removeProperty('--fs-leaf-rot');
-				el.style.removeProperty('--fs-deco-rot');
-			}
-		}
-		snowGeoTs = snowMeltTs = snowFlushTs = 0;
-	}
-
-	function refreshSnowTargets() {
-		var cards = document.querySelectorAll(
-			'#maincontent .cbi-map, #maincontent .cbi-section, ' +
-			'#maincontent .mf-dashboard .mf-card, #maincontent .mf-card, ' +
-			'#maincontent .maf-card, #maincontent .maf-kpi, ' +
-			'#maincontent .fcm-card, #maincontent .ikuai-card'
-		);
-		var next = [];
-		for (var j = 0; j < cards.length; j++) {
-			var el = cards[j];
-			var r = el.getBoundingClientRect();
-			if (r.width <= 40 || r.height <= 20 || r.top <= -30 || r.top >= height)
-				continue;
-			next.push({ el: el, left: r.left, right: r.right, top: r.top });
-		}
-		snowTargets = next;
-	}
-
-	function flushSnow() {
-		for (var i = 0; i < snowTargets.length; i++) {
-			var el = snowTargets[i].el;
-			var acc = el.__fsSnowAcc || 0;
-			el.style.setProperty('--fs-snow-h', (4 + acc * 9).toFixed(1) + 'px');
-			el.style.setProperty('--fs-snow-op', (.86 + acc * .12).toFixed(2));
-		}
-	}
-
-	function meltSnow() {
-		var n = Math.min(snowTargets.length, 1 + Math.floor(Math.random() * 3));
-		for (var k = 0; k < n; k++) {
-			var t = snowTargets[Math.floor(Math.random() * snowTargets.length)];
-			if (!t) continue;
-			var acc = t.el.__fsSnowAcc || 0;
-			if (acc > 0)
-				t.el.__fsSnowAcc = Math.max(0, acc - rand(.04, .10));
-		}
-		flushSnow();
-	}
-
-	function scheduleDecorate() {
-		if (cardVarsTimer)
-			clearTimeout(cardVarsTimer);
-		cardVarsTimer = setTimeout(decorateCards, 60);
-	}
-
 	/* ------------------------------------------------------------------
-	 * Canvas ambient particle engine
+	 * Canvas ambient particle engine (behind content, low frequency)
 	 * ------------------------------------------------------------------ */
 	var PALETTES = {
 		spring: ['#ff6b9d', '#fb7185', '#fda4af', '#34d399', '#ffe4e6'],
@@ -211,8 +107,8 @@
 	function targetCount(theme) {
 		if (!PALETTES[theme])
 			return 0;
-		var base = { spring: 44, summer: 48, autumn: 42, winter: 34, gold: 24 }[theme];
-		var scale = Math.min(theme === 'winter' ? 1.1 : 1.35, Math.max(.5, width / 1440));
+		var base = { spring: 32, summer: 34, autumn: 30, winter: 26, gold: 18 }[theme];
+		var scale = Math.min(theme === 'winter' ? 1.05 : 1.2, Math.max(.5, width / 1440));
 		return Math.max(12, Math.round(base * scale));
 	}
 
@@ -429,28 +325,16 @@
 		rafId = 0;
 		if (!ctx || reduced || document.hidden)
 			return;
-		// Cap redraws to ~30fps to stay smooth on low-power router CPUs.
-		if (lastTs && ts - lastTs < 32) {
+		// Cap redraws to ~20fps: ambient only, leaves CPU headroom for telemetry.
+		if (lastTs && ts - lastTs < 50) {
 			rafId = requestAnimationFrame(step);
 			return;
 		}
-		var dt = lastTs ? Math.min(2.5, (ts - lastTs) / 16.67) : 1;
+		var dt = lastTs ? Math.min(3.5, (ts - lastTs) / 16.67) : 1;
 		lastTs = ts;
-		if (current === 'winter' && snowTargets.length) {
-			if (!snowGeoTs || ts - snowGeoTs > 2000) {
-				refreshSnowTargets();
-				snowGeoTs = ts;
-			}
-			if (!snowMeltTs || ts - snowMeltTs > 5200) {
-				meltSnow();
-				snowMeltTs = ts;
-			}
-		}
 		ctx.clearRect(0, 0, width, height);
-		var snowDirty = false;
 		for (var i = 0; i < particles.length; i++) {
 			var p = particles[i];
-			var prevY = p.y;
 			p.phase += .035 * dt;
 			p.angle += p.spin * dt;
 			if (p.theme === 'summer') {
@@ -475,19 +359,6 @@
 					p.y = -14;
 					p.x = rand(0, width);
 				}
-				// Flake lands on a card's top edge: slowly grow that card's snow pile.
-				if (p.theme === 'winter' && p.y > prevY && snowTargets.length) {
-					for (var t = 0; t < snowTargets.length; t++) {
-						var box = snowTargets[t];
-						if (prevY <= box.top && p.y >= box.top && p.x >= box.left && p.x <= box.right) {
-							box.el.__fsSnowAcc = Math.min(1, (box.el.__fsSnowAcc || 0) + .14);
-							snowDirty = true;
-							p.y = -12;
-							p.x = rand(0, width);
-							break;
-						}
-					}
-				}
 			}
 			if (p.x < -20) p.x = width + 16;
 			if (p.x > width + 20) p.x = -16;
@@ -497,10 +368,6 @@
 			else if (p.theme === 'summer') drawBubble(p);
 			else if (p.theme === 'winter') drawSnow(p);
 			else drawMote(p);
-		}
-		if (snowDirty && ts - snowFlushTs > 600) {
-			flushSnow();
-			snowFlushTs = ts;
 		}
 		rafId = requestAnimationFrame(step);
 	}
@@ -710,7 +577,6 @@
 				localStorage.setItem('maofan-mode', 'light');
 		} catch (e) {}
 		syncSwitchers();
-		scheduleDecorate();
 		if (reduced || !PALETTES[current])
 			stopEngine();
 		else
@@ -759,7 +625,6 @@
 		}
 		interceptLegacyToggle();
 		mountSwitchers();
-		scheduleDecorate();
 	}
 	bootUI();
 
@@ -803,12 +668,6 @@
 			startEngine();
 	});
 
-	// LuCI renders main content asynchronously; keep decorations applied.
-	if (window.MutationObserver) {
-		var mo = new MutationObserver(function() {
-			if (current === 'winter' || current === 'autumn' || current === 'spring')
-				scheduleDecorate();
-		});
-		mo.observe(document.documentElement, { childList: true, subtree: true });
-	}
+	// Intentionally no MutationObserver: dashboard telemetry refreshes DOM every
+	// 3s and must never trigger layout reads or style writes from the theme.
 })();

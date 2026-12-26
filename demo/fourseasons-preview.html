@@ -181,6 +181,7 @@
 					var r = b.getBoundingClientRect();
 					return r.width > 0 && r.height > 0 && !rectInside(r, hRect, 1);
 				}).map(function(b) { return b.className || b.id; });
+				var canvasEl = document.getElementById('fs-ambient');
 				results.themes[m] = {
 					resolved: root.getAttribute('data-fs-theme'),
 					darkmode: root.getAttribute('data-darkmode'),
@@ -188,8 +189,13 @@
 					inkContrastOnBg: +contrast(ink, bg).toFixed(2),
 					bgImage: bodyCs.backgroundImage !== 'none',
 					cardBefore: before.content !== 'none' && parseFloat(before.height) > 0,
-					cardBeforeHeight: parseFloat(before.height),
+					cardBeforeHeight: before.content !== 'none' ? parseFloat(before.height) : 0,
 					cardAfterHeight: after.content !== 'none' ? parseFloat(after.height) : 0,
+					cardBorder: getComputedStyle(card).borderTopColor,
+					cardShadow: getComputedStyle(card).boxShadow,
+					canvasZ: canvasEl ? getComputedStyle(canvasEl).zIndex : null,
+					bodyAfterZ: getComputedStyle(document.body, '::after').zIndex,
+					cardInlineStyle: card.getAttribute('style') || '',
 					snowAnimName: before.animationName,
 					snowAnimTransform: (function() {
 						try {
@@ -267,7 +273,7 @@
 			window.FourSeasons.apply('autumn');
 			results.stress.manyCards = {
 				count: document.querySelectorAll('.ikuai-card').length,
-				sampleLeafX: document.querySelector('.ikuai-card').style.getPropertyValue('--fs-leaf-x')
+				styledCards: document.querySelectorAll('.ikuai-card[style]').length
 			};
 		} catch (e) { results.errors.push('manyCards: ' + e.message); }
 
@@ -294,7 +300,7 @@
 		} catch (e) { results.errors.push('autoSeason: ' + e.message); }
 
 		setTimeout(function() {
-			results.stress.decoratedLeafX = document.querySelector('.ikuai-card').style.getPropertyValue('--fs-leaf-x');
+			results.stress.cardInlineStyles = document.querySelectorAll('.ikuai-card[style]').length;
 			var out = document.createElement('pre');
 			out.id = 'fs-test-output';
 			out.textContent = JSON.stringify(results);

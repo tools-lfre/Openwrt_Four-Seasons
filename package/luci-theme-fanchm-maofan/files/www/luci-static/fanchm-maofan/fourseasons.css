@@ -1,0 +1,1027 @@
+/*
+ * Openwrt_Four Seasons — three UI modes + four seasonal themes.
+ * Additive skin layer loaded after cascade.css, fanchm.css and node CSS.
+ * Base shell: luci-theme-maofan (Apache-2.0), see NOTICE.md.
+ * Single source of truth: html[data-fs-theme] managed by fourseasons.js.
+ */
+
+:root {
+	--fs-bg-image: none;
+	--fs-cap-h: 0px;
+	--fs-card-edge: transparent;
+	--fs-sheen: none;
+}
+
+/* ==========================================================================
+   1. 浅色模式 — bright, clean, airy, low-saturation
+   ========================================================================== */
+html[data-fs-theme="light"] {
+	--mf-bg: #f7f8f6;
+	--mf-card: #ffffff;
+	--mf-card-subtle: #f1f3ef;
+	--mf-ink: #1f2421;
+	--mf-muted: #647068;
+	--mf-border: #e3e8e2;
+	--mf-accent: #4b8074;
+	--mf-down: #4b8074;
+	--mf-up: #2f967a;
+	--mf-green: #257e62;
+	--mf-yellow: #9a6a18;
+	--mf-danger: #b8474b;
+	--mf-ok-bg: rgba(37, 126, 98, .09);
+	--mf-ok-fg: #257e62;
+	--mf-warn-bg: #fbf3df;
+	--mf-warn-fg: #9a6a18;
+	--mf-danger-bg: rgba(184, 71, 75, .09);
+	--mf-danger-fg: #b8474b;
+	--mf-info-bg: #e9f2f0;
+	--mf-info-fg: #356e63;
+	--mf-muted-bg: #f1f3ef;
+	--mf-muted-fg: #647068;
+	--mf-primary: #44796d;
+	--mf-primary-fg: #ffffff;
+	--mf-shadow: 0 2px 10px rgba(28, 38, 32, .05);
+	--fwx-panel-shadow: 0 10px 30px rgba(28, 38, 32, .10), 0 2px 6px rgba(28, 38, 32, .04);
+	--fwx-sidebar-bg: #fbfcfa;
+	--background-color-high: #ffffff;
+	--background-color-medium: #f1f3ef;
+	--background-color-low: #f7f8f6;
+	--text-color-highest: #1f2421;
+	--text-color-high: #29302b;
+	--text-color-medium: #647068;
+	--text-color-low: #77837a;
+	--border-color-high: #c8d2ca;
+	--border-color-medium: #d8e0d9;
+	--border-color-low: #e3e8e2;
+	--primary-color-high: #3b6b60;
+	--primary-color-medium: #44796d;
+	--primary-color-low: #356256;
+	--focus-rgb: 68, 121, 109;
+	--selection-background: #e6f1ee;
+	--selection-text: #2b6357;
+	--fwx-login-bg: #f8f9f7;
+	--fwx-login-surface: #ffffff;
+	--fwx-login-glass: linear-gradient(145deg, rgba(255, 255, 255, .82), rgba(248, 250, 247, .62));
+	--fwx-login-text: #1f2421;
+	--fwx-login-label: #4c5a51;
+	--fwx-login-border: #dbe2db;
+	--fwx-login-accent: #44796d;
+	--fwx-login-input: rgba(255, 255, 255, .72);
+	--fwx-login-focus: rgba(68, 121, 109, .13);
+	--fwx-login-edge: rgba(255, 255, 255, .92);
+	--fwx-login-grid: rgba(68, 121, 109, .10);
+	--fwx-login-lines: linear-gradient(105deg, #7ab9a8, #5c9c8e 52%, #b9c9b2);
+	--fwx-login-shadow: 0 22px 60px -20px rgba(28, 38, 32, .18), 0 4px 14px rgba(28, 38, 32, .05);
+	--fwx-login-button: linear-gradient(105deg, #44796d, #5b9486);
+	--fs-bg-image:
+		radial-gradient(ellipse at 12% 6%, rgba(190, 216, 205, .26), transparent 46%),
+		radial-gradient(ellipse at 88% 92%, rgba(232, 224, 206, .26), transparent 48%);
+}
+
+/* ==========================================================================
+   2. 深色模式 — charcoal / ink black, low-saturation highlights
+   ========================================================================== */
+html[data-fs-theme="dark"] {
+	--mf-bg: #0c0e11;
+	--mf-card: #15181d;
+	--mf-card-subtle: #1e2229;
+	--mf-ink: #edf1f4;
+	--mf-muted: #9aa4ae;
+	--mf-border: #272c34;
+	--mf-accent: #8fb5d6;
+	--mf-down: #8fb5d6;
+	--mf-up: #66bfa1;
+	--mf-green: #5cc5a3;
+	--mf-yellow: #d8ad6e;
+	--mf-danger: #e1848c;
+	--mf-ok-bg: rgba(92, 197, 163, .14);
+	--mf-ok-fg: #66cba9;
+	--mf-warn-bg: rgba(216, 173, 110, .14);
+	--mf-warn-fg: #e2b97d;
+	--mf-danger-bg: rgba(225, 132, 140, .14);
+	--mf-danger-fg: #eb969e;
+	--mf-info-bg: rgba(143, 181, 214, .14);
+	--mf-info-fg: #a4c6e4;
+	--mf-muted-bg: #1e2229;
+	--mf-muted-fg: #9aa4ae;
+	--mf-primary: #4b7ca3;
+	--mf-primary-fg: #f5f8fa;
+	--mf-shadow: 0 2px 12px rgba(0, 0, 0, .42);
+	--fwx-panel-shadow: 0 14px 40px rgba(0, 0, 0, .55);
+	--fwx-sidebar-bg: #101318;
+	--background-color-high: #1a1e24;
+	--background-color-medium: #232830;
+	--background-color-low: #15181d;
+	--text-color-highest: #f3f6f8;
+	--text-color-high: #e5eaee;
+	--text-color-medium: #9aa4ae;
+	--text-color-low: #7f8a96;
+	--border-color-high: #454d59;
+	--border-color-medium: #333a44;
+	--border-color-low: #272c34;
+	--primary-color-high: #8fb5d6;
+	--primary-color-medium: #5b8db4;
+	--primary-color-low: #416e91;
+	--focus-rgb: 143, 181, 214;
+	--selection-background: rgba(143, 181, 214, .14);
+	--selection-text: #a4c6e4;
+	--fwx-login-bg: #0a0c10;
+	--fwx-login-surface: #141820;
+	--fwx-login-glass: linear-gradient(145deg, rgba(28, 34, 44, .76), rgba(15, 19, 26, .58));
+	--fwx-login-text: #edf1f4;
+	--fwx-login-label: #b7c1cb;
+	--fwx-login-border: #323a45;
+	--fwx-login-accent: #8fb5d6;
+	--fwx-login-input: rgba(9, 12, 17, .56);
+	--fwx-login-focus: rgba(143, 181, 214, .16);
+	--fwx-login-edge: rgba(143, 181, 214, .16);
+	--fwx-login-grid: rgba(143, 181, 214, .10);
+	--fwx-login-lines: linear-gradient(105deg, #4d86ad, #6f95b5 52%, #7f8fb0);
+	--fwx-login-shadow: 0 28px 76px -12px rgba(0, 0, 0, .62);
+	--fwx-login-button: linear-gradient(105deg, #3f6f93, #5584a6);
+	--fs-bg-image:
+		radial-gradient(ellipse at 14% 8%, rgba(84, 124, 156, .13), transparent 46%),
+		radial-gradient(ellipse at 88% 90%, rgba(96, 110, 132, .11), transparent 48%);
+}
+
+/* ==========================================================================
+   3. 金边模式 — champagne / rose / antique / light & deep gold
+   ========================================================================== */
+html[data-fs-theme="gold"] {
+	--mf-bg: #f7eedb;
+	--mf-card: rgba(255, 252, 244, .94);
+	--mf-card-subtle: #f7ead1;
+	--mf-ink: #3b2c17;
+	--mf-muted: #7d6745;
+	--mf-border: #d9be86;
+	--mf-accent: #ad7c2b;
+	--mf-down: #b3863c;
+	--mf-up: #8a7a32;
+	--mf-green: #5c7d3c;
+	--mf-yellow: #9c6a13;
+	--mf-danger: #a64837;
+	--mf-ok-bg: rgba(128, 146, 74, .13);
+	--mf-ok-fg: #5c7d3c;
+	--mf-warn-bg: rgba(205, 148, 52, .15);
+	--mf-warn-fg: #9c6a13;
+	--mf-danger-bg: rgba(166, 72, 55, .11);
+	--mf-danger-fg: #a64837;
+	--mf-info-bg: rgba(190, 146, 66, .14);
+	--mf-info-fg: #8c6321;
+	--mf-muted-bg: #f7ead1;
+	--mf-muted-fg: #7d6745;
+	--mf-primary: #a9792b;
+	--mf-primary-fg: #fffaf0;
+	--mf-shadow: 0 4px 20px rgba(139, 98, 32, .12), inset 0 1px 0 rgba(255, 255, 255, .7);
+	--fwx-panel-shadow: 0 14px 38px rgba(120, 82, 24, .22), 0 2px 6px rgba(120, 82, 24, .10);
+	--fwx-sidebar-bg: linear-gradient(180deg, #f9f0dc 0%, #f0e1c2 100%);
+	--background-color-high: #fffcf4;
+	--background-color-medium: #f7ead1;
+	--background-color-low: #f7eedb;
+	--text-color-highest: #3b2c17;
+	--text-color-high: #4c3a20;
+	--text-color-medium: #7d6745;
+	--text-color-low: #937c58;
+	--border-color-high: #c39b52;
+	--border-color-medium: #d9be86;
+	--border-color-low: #e8d5ad;
+	--primary-color-high: #8c6020;
+	--primary-color-medium: #a9792b;
+	--primary-color-low: #966a23;
+	--focus-rgb: 169, 121, 43;
+	--selection-background: rgba(190, 146, 66, .20);
+	--selection-text: #7d5318;
+	--fwx-login-bg: #f4e7cd;
+	--fwx-login-surface: #fffcf4;
+	--fwx-login-glass: linear-gradient(145deg, rgba(255, 252, 244, .86), rgba(246, 232, 204, .72));
+	--fwx-login-text: #3b2c17;
+	--fwx-login-label: #6a5230;
+	--fwx-login-border: #d5b67d;
+	--fwx-login-accent: #a9792b;
+	--fwx-login-input: rgba(255, 253, 247, .76);
+	--fwx-login-focus: rgba(169, 121, 43, .16);
+	--fwx-login-edge: rgba(219, 186, 123, .85);
+	--fwx-login-grid: rgba(169, 121, 43, .13);
+	--fwx-login-lines: linear-gradient(105deg, #c9a253, #a9762b 48%, #d8b679);
+	--fwx-login-shadow: 0 24px 66px -18px rgba(120, 82, 24, .34);
+	--fwx-login-button: linear-gradient(115deg, #a9782b, #d4b16a 48%, #996b24);
+	--fs-bg-image:
+		radial-gradient(ellipse at 8% 8%, rgba(255, 245, 214, .85), transparent 48%),
+		radial-gradient(ellipse at 92% 88%, rgba(205, 159, 83, .28), transparent 52%),
+		linear-gradient(135deg, #fbf6e9 0%, #f6e9d0 45%, #f0dfc0 100%);
+	--fs-sheen: linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, .55) 46%, transparent 72%);
+}
+
+/* ==========================================================================
+   4. 春季主题 — tender green, light cyan, peach pink, warm white, dew
+   ========================================================================== */
+html[data-fs-theme="spring"] {
+	--mf-bg: #f3faf4;
+	--mf-card: rgba(255, 255, 255, .93);
+	--mf-card-subtle: #eef8f0;
+	--mf-ink: #243a2e;
+	--mf-muted: #698371;
+	--mf-border: #d7e9db;
+	--mf-accent: #55a678;
+	--mf-down: #4fa588;
+	--mf-up: #3aa074;
+	--mf-green: #2d8c61;
+	--mf-yellow: #a67522;
+	--mf-danger: #c76b78;
+	--mf-ok-bg: rgba(45, 140, 97, .10);
+	--mf-ok-fg: #2d8c61;
+	--mf-warn-bg: #fcf3df;
+	--mf-warn-fg: #a67522;
+	--mf-danger-bg: rgba(199, 107, 120, .11);
+	--mf-danger-fg: #bd6170;
+	--mf-info-bg: #e7f5f2;
+	--mf-info-fg: #3a8b76;
+	--mf-muted-bg: #eef8f0;
+	--mf-muted-fg: #698371;
+	--mf-primary: #56a87c;
+	--mf-primary-fg: #ffffff;
+	--mf-shadow: 0 4px 18px rgba(82, 148, 105, .10), inset 0 1px 0 rgba(255, 255, 255, .85);
+	--fwx-panel-shadow: 0 14px 38px rgba(74, 138, 96, .16);
+	--fwx-sidebar-bg: linear-gradient(180deg, rgba(248, 253, 249, .96), rgba(237, 248, 240, .96));
+	--background-color-high: #ffffff;
+	--background-color-medium: #eef8f0;
+	--background-color-low: #f3faf4;
+	--text-color-highest: #243a2e;
+	--text-color-high: #2e4838;
+	--text-color-medium: #698371;
+	--text-color-low: #7d9784;
+	--border-color-high: #bcdbc3;
+	--border-color-medium: #d1e6d6;
+	--border-color-low: #d7e9db;
+	--primary-color-high: #47916a;
+	--primary-color-medium: #56a87c;
+	--primary-color-low: #46936b;
+	--focus-rgb: 86, 168, 124;
+	--selection-background: #e2f4e7;
+	--selection-text: #367d57;
+	--fwx-login-bg: #f2faf3;
+	--fwx-login-surface: #ffffff;
+	--fwx-login-glass: linear-gradient(145deg, rgba(255, 255, 255, .84), rgba(236, 249, 240, .66));
+	--fwx-login-text: #243a2e;
+	--fwx-login-label: #4d6b57;
+	--fwx-login-border: #d2e8d7;
+	--fwx-login-accent: #56a87c;
+	--fwx-login-input: rgba(255, 255, 255, .78);
+	--fwx-login-focus: rgba(86, 168, 124, .16);
+	--fwx-login-edge: rgba(255, 255, 255, .9);
+	--fwx-login-grid: rgba(86, 168, 124, .09);
+	--fwx-login-lines: linear-gradient(105deg, #94d3a5, #62b98d 50%, #f3b8c4);
+	--fwx-login-shadow: 0 24px 62px -18px rgba(66, 134, 90, .22);
+	--fwx-login-button: linear-gradient(110deg, #56a87c, #65bca2);
+	--fs-bg-image:
+		radial-gradient(ellipse at 10% 4%, rgba(180, 232, 199, .46), transparent 46%),
+		radial-gradient(ellipse at 90% 18%, rgba(255, 214, 224, .42), transparent 44%),
+		radial-gradient(ellipse at 50% 96%, rgba(196, 238, 244, .36), transparent 50%),
+		linear-gradient(160deg, #f7fdf7 0%, #eef9f3 46%, #fff5f4 100%);
+}
+
+/* ==========================================================================
+   5. 夏季主题 — clear blue, light cyan, mint, sunshine yellow, water gloss
+   ========================================================================== */
+html[data-fs-theme="summer"] {
+	--mf-bg: #eef9fb;
+	--mf-card: rgba(255, 255, 255, .92);
+	--mf-card-subtle: #e9f8fa;
+	--mf-ink: #143847;
+	--mf-muted: #5a8290;
+	--mf-border: #cce7ee;
+	--mf-accent: #189eb6;
+	--mf-down: #2198c4;
+	--mf-up: #2ab296;
+	--mf-green: #1d9c7d;
+	--mf-yellow: #a87c10;
+	--mf-danger: #cf5b62;
+	--mf-ok-bg: rgba(29, 156, 125, .10);
+	--mf-ok-fg: #1d9c7d;
+	--mf-warn-bg: #fff6d8;
+	--mf-warn-fg: #a87c10;
+	--mf-danger-bg: rgba(207, 91, 98, .10);
+	--mf-danger-fg: #c8525b;
+	--mf-info-bg: #e3f6fa;
+	--mf-info-fg: #18839c;
+	--mf-muted-bg: #e9f8fa;
+	--mf-muted-fg: #5a8290;
+	--mf-primary: #1aa4bf;
+	--mf-primary-fg: #ffffff;
+	--mf-shadow: 0 6px 22px rgba(24, 143, 170, .13), inset 0 1px 0 rgba(255, 255, 255, .9);
+	--fwx-panel-shadow: 0 14px 40px rgba(22, 130, 158, .18);
+	--fwx-sidebar-bg: linear-gradient(180deg, rgba(244, 253, 255, .96), rgba(232, 249, 250, .96));
+	--background-color-high: #ffffff;
+	--background-color-medium: #e9f8fa;
+	--background-color-low: #eef9fb;
+	--text-color-highest: #143847;
+	--text-color-high: #1e4a5b;
+	--text-color-medium: #5a8290;
+	--text-color-low: #6f95a2;
+	--border-color-high: #add9e4;
+	--border-color-medium: #c5e4ec;
+	--border-color-low: #cce7ee;
+	--primary-color-high: #168da5;
+	--primary-color-medium: #1aa4bf;
+	--primary-color-low: #168fa8;
+	--focus-rgb: 26, 164, 191;
+	--selection-background: #ddf4f8;
+	--selection-text: #147f96;
+	--fwx-login-bg: #eaf9fc;
+	--fwx-login-surface: #ffffff;
+	--fwx-login-glass: linear-gradient(145deg, rgba(255, 255, 255, .85), rgba(226, 249, 250, .65));
+	--fwx-login-text: #143847;
+	--fwx-login-label: #3d6c7b;
+	--fwx-login-border: #c7e6ee;
+	--fwx-login-accent: #1aa4bf;
+	--fwx-login-input: rgba(255, 255, 255, .78);
+	--fwx-login-focus: rgba(26, 164, 191, .16);
+	--fwx-login-edge: rgba(255, 255, 255, .9);
+	--fwx-login-grid: rgba(26, 164, 191, .10);
+	--fwx-login-lines: linear-gradient(105deg, #46c9df, #22a8c4 50%, #f0d46a);
+	--fwx-login-shadow: 0 24px 64px -18px rgba(22, 130, 158, .24);
+	--fwx-login-button: linear-gradient(110deg, #1aa4bf, #3cc8a8);
+	--fs-bg-image:
+		radial-gradient(ellipse at 12% 10%, rgba(150, 232, 245, .48), transparent 44%),
+		radial-gradient(ellipse at 88% 6%, rgba(255, 235, 152, .38), transparent 40%),
+		radial-gradient(ellipse at 62% 94%, rgba(159, 236, 217, .34), transparent 48%),
+		linear-gradient(155deg, #eefbff 0%, #e4f7f5 48%, #fffbe8 100%);
+}
+
+/* ==========================================================================
+   6. 秋季主题 — maple red, caramel orange, warm brown, wheat, deep gold
+   ========================================================================== */
+html[data-fs-theme="autumn"] {
+	--mf-bg: #f9efe1;
+	--mf-card: rgba(255, 252, 245, .95);
+	--mf-card-subtle: #f8ead6;
+	--mf-ink: #40291c;
+	--mf-muted: #896550;
+	--mf-border: #e5c8a6;
+	--mf-accent: #c2622e;
+	--mf-down: #c87430;
+	--mf-up: #7a8b3c;
+	--mf-green: #6d843d;
+	--mf-yellow: #9c6612;
+	--mf-danger: #b74232;
+	--mf-ok-bg: rgba(109, 132, 61, .13);
+	--mf-ok-fg: #6d843d;
+	--mf-warn-bg: rgba(210, 146, 52, .17);
+	--mf-warn-fg: #9c6612;
+	--mf-danger-bg: rgba(183, 66, 50, .11);
+	--mf-danger-fg: #ae3f30;
+	--mf-info-bg: rgba(194, 98, 46, .12);
+	--mf-info-fg: #a85327;
+	--mf-muted-bg: #f8ead6;
+	--mf-muted-fg: #896550;
+	--mf-primary: #c26630;
+	--mf-primary-fg: #fffbF4;
+	--mf-shadow: 0 6px 22px rgba(150, 82, 34, .14), inset 0 1px 0 rgba(255, 255, 255, .7);
+	--fwx-panel-shadow: 0 14px 38px rgba(132, 70, 28, .20);
+	--fwx-sidebar-bg: linear-gradient(180deg, rgba(253, 245, 233, .96), rgba(246, 229, 206, .96));
+	--background-color-high: #fffcf5;
+	--background-color-medium: #f8ead6;
+	--background-color-low: #f9efe1;
+	--text-color-highest: #40291c;
+	--text-color-high: #523626;
+	--text-color-medium: #896550;
+	--text-color-low: #9c7a63;
+	--border-color-high: #d4ab7e;
+	--border-color-medium: #e0c19b;
+	--border-color-low: #e5c8a6;
+	--primary-color-high: #a85223;
+	--primary-color-medium: #c26630;
+	--primary-color-low: #ac5728;
+	--focus-rgb: 194, 102, 48;
+	--selection-background: rgba(194, 102, 48, .16);
+	--selection-text: #9c4a1f;
+	--fwx-login-bg: #f8ebd9;
+	--fwx-login-surface: #fffcf5;
+	--fwx-login-glass: linear-gradient(145deg, rgba(255, 252, 245, .86), rgba(246, 228, 204, .66));
+	--fwx-login-text: #40291c;
+	--fwx-login-label: #6e4d37;
+	--fwx-login-border: #e2c39e;
+	--fwx-login-accent: #c26630;
+	--fwx-login-input: rgba(255, 253, 248, .78);
+	--fwx-login-focus: rgba(194, 102, 48, .16);
+	--fwx-login-edge: rgba(255, 255, 255, .88);
+	--fwx-login-grid: rgba(194, 102, 48, .10);
+	--fwx-login-lines: linear-gradient(105deg, #d97b3c, #b94d30 50%, #d4a446);
+	--fwx-login-shadow: 0 24px 64px -18px rgba(132, 70, 28, .30);
+	--fwx-login-button: linear-gradient(110deg, #c25a2d, #d18a2e);
+	--fs-bg-image:
+		radial-gradient(ellipse at 8% 10%, rgba(232, 175, 108, .34), transparent 46%),
+		radial-gradient(ellipse at 92% 24%, rgba(198, 92, 56, .22), transparent 44%),
+		radial-gradient(ellipse at 50% 96%, rgba(222, 186, 112, .28), transparent 50%),
+		linear-gradient(160deg, #fdf6ea 0%, #f8e8d2 46%, #f5d9c4 100%);
+}
+
+/* ==========================================================================
+   7. 冬季主题 — snow white, ice blue, cool blue, silver, snow caps
+   ========================================================================== */
+html[data-fs-theme="winter"] {
+	--mf-bg: #eef5fb;
+	--mf-card: rgba(255, 255, 255, .95);
+	--mf-card-subtle: #edf5fc;
+	--mf-ink: #1f3346;
+	--mf-muted: #698096;
+	--mf-border: #d0e1ef;
+	--mf-accent: #4b8dc4;
+	--mf-down: #538fc4;
+	--mf-up: #3d9ab0;
+	--mf-green: #358d85;
+	--mf-yellow: #8a7330;
+	--mf-danger: #c05a64;
+	--mf-ok-bg: rgba(53, 141, 133, .10);
+	--mf-ok-fg: #358d85;
+	--mf-warn-bg: #f4f0dc;
+	--mf-warn-fg: #8a7330;
+	--mf-danger-bg: rgba(192, 90, 100, .10);
+	--mf-danger-fg: #b54f5a;
+	--mf-info-bg: #e4f0fa;
+	--mf-info-fg: #3b7cb0;
+	--mf-muted-bg: #edf5fc;
+	--mf-muted-fg: #698096;
+	--mf-primary: #4b8dc4;
+	--mf-primary-fg: #ffffff;
+	--mf-shadow: 0 6px 22px rgba(70, 115, 155, .13), inset 0 1px 0 rgba(255, 255, 255, .95);
+	--fwx-panel-shadow: 0 14px 40px rgba(60, 104, 144, .18);
+	--fwx-sidebar-bg: linear-gradient(180deg, rgba(249, 253, 255, .97), rgba(233, 243, 251, .97));
+	--background-color-high: #ffffff;
+	--background-color-medium: #edf5fc;
+	--background-color-low: #eef5fb;
+	--text-color-highest: #1f3346;
+	--text-color-high: #2b4359;
+	--text-color-medium: #698096;
+	--text-color-low: #7e94a8;
+	--border-color-high: #b4d0e6;
+	--border-color-medium: #c8deee;
+	--border-color-low: #d0e1ef;
+	--primary-color-high: #3d7bb0;
+	--primary-color-medium: #4b8dc4;
+	--primary-color-low: #3f7db3;
+	--focus-rgb: 75, 141, 196;
+	--selection-background: #dfeefb;
+	--selection-text: #3172a7;
+	--fwx-login-bg: #eaf3fb;
+	--fwx-login-surface: #ffffff;
+	--fwx-login-glass: linear-gradient(145deg, rgba(255, 255, 255, .88), rgba(232, 243, 252, .68));
+	--fwx-login-text: #1f3346;
+	--fwx-login-label: #4c677f;
+	--fwx-login-border: #cbe0ef;
+	--fwx-login-accent: #4b8dc4;
+	--fwx-login-input: rgba(255, 255, 255, .80);
+	--fwx-login-focus: rgba(75, 141, 196, .16);
+	--fwx-login-edge: rgba(255, 255, 255, .92);
+	--fwx-login-grid: rgba(75, 141, 196, .09);
+	--fwx-login-lines: linear-gradient(105deg, #9fd0f0, #5b9ed0 52%, #cfe3f2);
+	--fwx-login-shadow: 0 24px 64px -18px rgba(60, 104, 144, .24);
+	--fwx-login-button: linear-gradient(110deg, #4b8dc4, #73aed8);
+	--fs-bg-image:
+		radial-gradient(ellipse at 14% 6%, rgba(255, 255, 255, .92), transparent 44%),
+		radial-gradient(ellipse at 88% 92%, rgba(186, 218, 242, .38), transparent 48%),
+		linear-gradient(165deg, #f7fbff 0%, #eaf3fb 50%, #e3edf7 100%);
+}
+
+/* ==========================================================================
+   Global surface & control theming driven by tokens
+   ========================================================================== */
+html[data-fs-theme] body {
+	background-color: var(--mf-bg);
+	background-image: var(--fs-bg-image);
+	background-attachment: fixed;
+	color: var(--mf-ink);
+}
+
+html[data-fs-theme] .cbi-button.important,
+html[data-fs-theme] button.important,
+html[data-fs-theme] input[type="submit"].cbi-button-action {
+	background: linear-gradient(105deg, var(--mf-primary), var(--mf-accent));
+	color: var(--mf-primary-fg);
+	border: 1px solid var(--mf-border);
+	box-shadow: 0 4px 14px rgba(var(--focus-rgb), .20);
+}
+
+html[data-fs-theme] .mf-mode-btn.is-active {
+	background: var(--mf-primary);
+	color: var(--mf-primary-fg);
+}
+
+html[data-fs-theme] .mf-login-submit {
+	background: var(--fwx-login-button);
+}
+
+html[data-fs-theme] .mf-login-body {
+	background-color: var(--fwx-login-bg);
+	background-image:
+		radial-gradient(ellipse at 10% 85%, rgba(var(--focus-rgb), .14), transparent 46%),
+		radial-gradient(ellipse at 88% 12%, rgba(var(--focus-rgb), .16), transparent 46%),
+		var(--fs-bg-image);
+}
+
+/* Dashboard token bridges (loaded AFTER node CSS) */
+html[data-fs-theme] .fcm-dash {
+	--fcm-bg: var(--mf-bg);
+	--fcm-panel: var(--mf-card);
+	--fcm-panel-2: var(--mf-card-subtle);
+	--fcm-border: var(--mf-border);
+	--fcm-text: var(--mf-ink);
+	--fcm-muted: var(--mf-muted);
+	--fcm-blue: var(--mf-accent);
+	--fcm-green: var(--mf-green);
+	--fcm-purple: var(--mf-accent);
+	--fcm-orange: var(--mf-yellow);
+	--fcm-red: var(--mf-danger);
+}
+
+html[data-fs-theme] .ikuai-home {
+	--ik-bg: var(--mf-bg);
+	--ik-panel: var(--mf-card);
+	--ik-panel-2: var(--mf-card-subtle);
+	--ik-border: var(--mf-border);
+	--ik-text: var(--mf-ink);
+	--ik-muted: var(--mf-muted);
+	--ik-blue: var(--mf-accent);
+	--ik-green: var(--mf-green);
+	--ik-orange: var(--mf-yellow);
+	--ik-red: var(--mf-danger);
+	--ik-gray: var(--border-color-high);
+}
+
+/* ==========================================================================
+   Gold mode — metallic borders, warm gradient headings, gentle sheen
+   ========================================================================== */
+html[data-fs-theme="gold"] #maincontent .cbi-map,
+html[data-fs-theme="gold"] #maincontent .cbi-section,
+html[data-fs-theme="gold"] #maincontent .mf-dashboard .mf-card,
+html[data-fs-theme="gold"] #maincontent .mf-card,
+html[data-fs-theme="gold"] #maincontent .maf-card,
+html[data-fs-theme="gold"] #maincontent .maf-kpi,
+html[data-fs-theme="gold"] #maincontent .fcm-card,
+html[data-fs-theme="gold"] #maincontent .ikuai-card {
+	border: 1px solid #d5b272;
+	box-shadow: var(--mf-shadow), inset 0 1px 0 rgba(255, 250, 232, .9);
+}
+
+html[data-fs-theme="gold"] body > header {
+	border-right: 1px solid #d5b272;
+	box-shadow: 2px 0 16px rgba(169, 121, 43, .10);
+}
+
+html[data-fs-theme="gold"] header .brand,
+html[data-fs-theme="gold"] .cbi-section .cbi-section-title,
+html[data-fs-theme="gold"] .maf-head,
+html[data-fs-theme="gold"] .ikuai-card-head {
+	border-color: #e2c995;
+}
+
+html[data-fs-theme="gold"] #maincontent .cbi-section::before,
+html[data-fs-theme="gold"] #maincontent .mf-card::before,
+html[data-fs-theme="gold"] #maincontent .maf-card::before,
+html[data-fs-theme="gold"] #maincontent .fcm-card::before,
+html[data-fs-theme="gold"] #maincontent .ikuai-card::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 0;
+	height: 3px;
+	border-radius: inherit inherit 0 0;
+	pointer-events: none;
+	background: linear-gradient(90deg, #a9782b, #e8cb8c 28%, #b8893c 52%, #f2dfae 76%, #996b24);
+	opacity: .9;
+}
+
+html[data-fs-theme="gold"] .cbi-button.important,
+html[data-fs-theme="gold"] button.important,
+html[data-fs-theme="gold"] .mf-login-submit,
+html[data-fs-theme="gold"] .mf-mode-btn.is-active {
+	background-image: var(--fs-sheen), linear-gradient(115deg, #a9782b, #d4b16a 48%, #996b24);
+	background-size: 220% 100%, 100% 100%;
+	animation: fs-gold-sheen 7s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   Seasonal card decoration — single shared card selector
+   ========================================================================== */
+html[data-fs-theme="spring"] #maincontent .cbi-map,
+html[data-fs-theme="spring"] #maincontent .cbi-section,
+html[data-fs-theme="spring"] #maincontent .mf-dashboard .mf-card,
+html[data-fs-theme="spring"] #maincontent .mf-card,
+html[data-fs-theme="spring"] #maincontent .maf-card,
+html[data-fs-theme="spring"] #maincontent .maf-kpi,
+html[data-fs-theme="spring"] #maincontent .fcm-card,
+html[data-fs-theme="spring"] #maincontent .ikuai-card,
+html[data-fs-theme="summer"] #maincontent .cbi-map,
+html[data-fs-theme="summer"] #maincontent .cbi-section,
+html[data-fs-theme="summer"] #maincontent .mf-dashboard .mf-card,
+html[data-fs-theme="summer"] #maincontent .mf-card,
+html[data-fs-theme="summer"] #maincontent .maf-card,
+html[data-fs-theme="summer"] #maincontent .maf-kpi,
+html[data-fs-theme="summer"] #maincontent .fcm-card,
+html[data-fs-theme="summer"] #maincontent .ikuai-card,
+html[data-fs-theme="autumn"] #maincontent .cbi-map,
+html[data-fs-theme="autumn"] #maincontent .cbi-section,
+html[data-fs-theme="autumn"] #maincontent .mf-dashboard .mf-card,
+html[data-fs-theme="autumn"] #maincontent .mf-card,
+html[data-fs-theme="autumn"] #maincontent .maf-card,
+html[data-fs-theme="autumn"] #maincontent .maf-kpi,
+html[data-fs-theme="autumn"] #maincontent .fcm-card,
+html[data-fs-theme="autumn"] #maincontent .ikuai-card,
+html[data-fs-theme="winter"] #maincontent .cbi-map,
+html[data-fs-theme="winter"] #maincontent .cbi-section,
+html[data-fs-theme="winter"] #maincontent .mf-dashboard .mf-card,
+html[data-fs-theme="winter"] #maincontent .mf-card,
+html[data-fs-theme="winter"] #maincontent .maf-card,
+html[data-fs-theme="winter"] #maincontent .maf-kpi,
+html[data-fs-theme="winter"] #maincontent .fcm-card,
+html[data-fs-theme="winter"] #maincontent .ikuai-card {
+	position: relative;
+}
+
+/* Spring: morning dew + soft blossom edge */
+html[data-fs-theme="spring"] #maincontent .cbi-section::before,
+html[data-fs-theme="spring"] #maincontent .mf-card::before,
+html[data-fs-theme="spring"] #maincontent .maf-card::before,
+html[data-fs-theme="spring"] #maincontent .fcm-card::before,
+html[data-fs-theme="spring"] #maincontent .ikuai-card::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 18px;
+	border-radius: inherit inherit 0 0;
+	pointer-events: none;
+	background:
+		radial-gradient(circle 4px at 12% 6px, rgba(255, 255, 255, .95) 0 40%, rgba(138, 206, 164, .45) 75%, transparent 100%),
+		radial-gradient(circle 2.5px at 29% 10px, rgba(255, 255, 255, .9) 0 40%, rgba(138, 206, 164, .38) 80%, transparent 100%),
+		radial-gradient(circle 3px at 68% 7px, rgba(255, 255, 255, .92) 0 40%, rgba(138, 206, 164, .42) 80%, transparent 100%),
+		radial-gradient(circle 2px at 86% 12px, rgba(255, 255, 255, .9) 0 40%, transparent 100%),
+		linear-gradient(90deg, rgba(126, 199, 152, .30), rgba(255, 205, 218, .24) 60%, rgba(147, 217, 226, .24));
+}
+
+html[data-fs-theme="spring"] #maincontent .cbi-section::after,
+html[data-fs-theme="spring"] #maincontent .mf-card::after,
+html[data-fs-theme="spring"] #maincontent .maf-card::after,
+html[data-fs-theme="spring"] #maincontent .fcm-card::after,
+html[data-fs-theme="spring"] #maincontent .ikuai-card::after {
+	content: "";
+	position: absolute;
+	top: -4px;
+	right: 14px;
+	width: 14px;
+	height: 11px;
+	pointer-events: none;
+	opacity: .72;
+	background: radial-gradient(ellipse at 40% 40%, #ffd8e2 0 55%, #f6b9cb 100%);
+	border-radius: 65% 35% 60% 40% / 55% 60% 40% 45%;
+	transform: rotate(var(--fs-deco-rot, 18deg));
+}
+
+/* Summer: crystal droplets, ice gloss and water ripples */
+html[data-fs-theme="summer"] #maincontent .cbi-section::before,
+html[data-fs-theme="summer"] #maincontent .mf-card::before,
+html[data-fs-theme="summer"] #maincontent .maf-card::before,
+html[data-fs-theme="summer"] #maincontent .fcm-card::before,
+html[data-fs-theme="summer"] #maincontent .ikuai-card::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 20px;
+	border-radius: inherit inherit 0 0;
+	pointer-events: none;
+	background:
+		radial-gradient(ellipse 5px 3.5px at 16% 8px, rgba(255, 255, 255, .95) 0 40%, rgba(112, 212, 232, .45) 78%, transparent 100%),
+		radial-gradient(ellipse 3px 2.2px at 44% 11px, rgba(255, 255, 255, .92) 0 40%, rgba(112, 212, 232, .38) 80%, transparent 100%),
+		radial-gradient(ellipse 4px 3px at 78% 7px, rgba(255, 255, 255, .95) 0 40%, rgba(112, 212, 232, .42) 78%, transparent 100%),
+		linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(160, 231, 244, .16) 60%, transparent);
+}
+
+html[data-fs-theme="summer"] #maincontent .cbi-section::after,
+html[data-fs-theme="summer"] #maincontent .mf-card::after,
+html[data-fs-theme="summer"] #maincontent .maf-card::after,
+html[data-fs-theme="summer"] #maincontent .fcm-card::after,
+html[data-fs-theme="summer"] #maincontent .ikuai-card::after {
+	content: "";
+	position: absolute;
+	top: 4px;
+	right: 10px;
+	width: 22px;
+	height: 12px;
+	pointer-events: none;
+	opacity: .65;
+	border-radius: 50%;
+	border: 1px solid rgba(72, 194, 218, .45);
+	box-shadow: 0 0 0 3px rgba(150, 232, 245, .18);
+	animation: fs-ripple 4.8s ease-in-out infinite;
+}
+
+/* Autumn: morning frost, dry leaf corner and warm glow */
+html[data-fs-theme="autumn"] #maincontent .cbi-section::before,
+html[data-fs-theme="autumn"] #maincontent .mf-card::before,
+html[data-fs-theme="autumn"] #maincontent .maf-card::before,
+html[data-fs-theme="autumn"] #maincontent .fcm-card::before,
+html[data-fs-theme="autumn"] #maincontent .ikuai-card::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: 16px;
+	border-radius: inherit inherit 0 0;
+	pointer-events: none;
+	background:
+		linear-gradient(90deg, rgba(255, 252, 244, .85), rgba(255, 246, 226, .55) 45%, rgba(232, 206, 170, .18)),
+		linear-gradient(180deg, rgba(255, 251, 240, .55), transparent);
+}
+
+html[data-fs-theme="autumn"] #maincontent .cbi-section::after,
+html[data-fs-theme="autumn"] #maincontent .mf-card::after,
+html[data-fs-theme="autumn"] #maincontent .maf-card::after,
+html[data-fs-theme="autumn"] #maincontent .fcm-card::after,
+html[data-fs-theme="autumn"] #maincontent .ikuai-card::after {
+	content: "";
+	position: absolute;
+	top: 2px;
+	left: var(--fs-leaf-x, 82%);
+	width: 15px;
+	height: 11px;
+	pointer-events: none;
+	opacity: .82;
+	background: linear-gradient(135deg, #e19a4b, #bc552b);
+	clip-path: polygon(50% 0, 68% 22%, 100% 32%, 74% 62%, 58% 100%, 42% 62%, 0 32%, 32% 22%);
+	transform: rotate(var(--fs-leaf-rot, 25deg));
+}
+
+/* Winter: natural snow accumulation with slow drift & melt + icicles */
+html[data-fs-theme="winter"] #maincontent .cbi-section::before,
+html[data-fs-theme="winter"] #maincontent .mf-card::before,
+html[data-fs-theme="winter"] #maincontent .maf-card::before,
+html[data-fs-theme="winter"] #maincontent .fcm-card::before,
+html[data-fs-theme="winter"] #maincontent .ikuai-card::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto 0;
+	height: var(--fs-snow-h, 15px);
+	border-radius: inherit inherit 45% 45% / inherit inherit 70% 70%;
+	pointer-events: none;
+	z-index: 1;
+	background:
+		radial-gradient(ellipse 22px var(--fs-snow-h, 15px) at 10% 0, rgba(255, 255, 255, .98), rgba(235, 246, 255, .86) 74%, transparent 100%),
+		radial-gradient(ellipse 28px calc(var(--fs-snow-h, 15px) * 1.15) at 34% 0, rgba(255, 255, 255, .98), rgba(235, 246, 255, .86) 74%, transparent 100%),
+		radial-gradient(ellipse 24px var(--fs-snow-h, 15px) at 58% 0, rgba(255, 255, 255, .98), rgba(235, 246, 255, .86) 74%, transparent 100%),
+		radial-gradient(ellipse 30px calc(var(--fs-snow-h, 15px) * 1.1) at 82% 0, rgba(255, 255, 255, .98), rgba(235, 246, 255, .86) 74%, transparent 100%),
+		radial-gradient(ellipse 18px calc(var(--fs-snow-h, 15px) * .9) at 98% 0, rgba(255, 255, 255, .96), transparent 100%),
+		linear-gradient(180deg, rgba(255, 255, 255, .96), rgba(232, 244, 255, .35) 78%, transparent);
+	animation: fs-snow-breathe var(--fs-snow-dur, 18s) ease-in-out var(--fs-snow-delay, 0s) infinite alternate;
+}
+
+html[data-fs-theme="winter"] #maincontent .cbi-section::after,
+html[data-fs-theme="winter"] #maincontent .mf-card::after,
+html[data-fs-theme="winter"] #maincontent .maf-card::after,
+html[data-fs-theme="winter"] #maincontent .fcm-card::after,
+html[data-fs-theme="winter"] #maincontent .ikuai-card::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	right: 18px;
+	width: 42px;
+	height: 14px;
+	pointer-events: none;
+	opacity: .72;
+	background:
+		linear-gradient(180deg, rgba(215, 238, 255, .92), rgba(255, 255, 255, .12)) 4px 0 / 3px 9px no-repeat,
+		linear-gradient(180deg, rgba(215, 238, 255, .92), rgba(255, 255, 255, .12)) 12px 0 / 2px 14px no-repeat,
+		linear-gradient(180deg, rgba(215, 238, 255, .92), rgba(255, 255, 255, .12)) 21px 0 / 3px 7px no-repeat,
+		linear-gradient(180deg, rgba(215, 238, 255, .92), rgba(255, 255, 255, .12)) 30px 0 / 2px 11px no-repeat;
+}
+
+/* Frost texture and cold fog on winter shell */
+html[data-fs-theme="winter"] body::before {
+	content: "";
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	opacity: .35;
+	background:
+		radial-gradient(circle 1px at 18% 24%, rgba(255, 255, 255, .95) 0 60%, transparent 100%) 0 0 / 46px 46px,
+		radial-gradient(ellipse at 50% 100%, rgba(208, 232, 248, .45), transparent 60%);
+}
+
+/* ==========================================================================
+   Ambient particle canvas
+   ========================================================================== */
+#fs-ambient {
+	position: fixed;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	z-index: 700;
+}
+
+/* ==========================================================================
+   Theme switcher (rendered by fourseasons.js)
+   ========================================================================== */
+html[data-fs-theme] .mf-sidebar-foot {
+	flex-wrap: wrap;
+	justify-content: flex-start;
+	gap: 8px 6px;
+}
+
+.fs-switcher {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	flex: none;
+}
+
+.fs-trigger {
+	width: 34px;
+	height: 34px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0;
+	border: 1px solid var(--mf-border);
+	border-radius: 9px;
+	background: var(--mf-card-subtle);
+	color: var(--mf-ink);
+	cursor: pointer;
+	transition: border-color .16s ease, color .16s ease, transform .16s ease;
+}
+
+.fs-trigger:hover {
+	border-color: var(--mf-accent);
+	color: var(--mf-accent);
+	transform: translateY(-1px);
+}
+
+.fs-trigger svg {
+	width: 17px;
+	height: 17px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.fs-panel {
+	position: fixed;
+	right: 16px;
+	bottom: 66px;
+	width: 268px;
+	max-width: calc(100vw - 32px);
+	z-index: 2200;
+	display: none;
+	padding: 12px;
+	border: 1px solid var(--mf-border);
+	border-radius: 14px;
+	background: var(--mf-card);
+	color: var(--mf-ink);
+	box-shadow: var(--fwx-panel-shadow);
+}
+
+html[data-fs-theme="gold"] .fs-panel {
+	border-color: #d5b272;
+}
+
+.fs-panel.is-open {
+	display: block;
+}
+
+.fs-panel-title {
+	margin: 2px 4px 10px;
+	font-size: 12px;
+	font-weight: 650;
+	color: var(--mf-ink);
+	letter-spacing: .3px;
+}
+
+.fs-group-label {
+	margin: 10px 4px 6px;
+	font-size: 10px;
+	font-weight: 600;
+	color: var(--mf-muted);
+	letter-spacing: .6px;
+}
+
+.fs-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 6px;
+}
+
+.fs-option {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 8px;
+	border: 1px solid var(--mf-border);
+	border-radius: 9px;
+	background: var(--mf-card-subtle);
+	color: var(--mf-ink);
+	font: inherit;
+	font-size: 12px;
+	text-align: left;
+	cursor: pointer;
+	transition: border-color .14s ease, background .14s ease;
+}
+
+.fs-option:hover {
+	border-color: var(--mf-accent);
+}
+
+.fs-option.is-active {
+	border-color: var(--mf-accent);
+	background: var(--selection-background);
+	color: var(--selection-text);
+	font-weight: 650;
+}
+
+.fs-swatch {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	border-radius: 6px;
+	border: 1px solid rgba(127, 127, 127, .25);
+}
+
+.fs-swatch.light { background: linear-gradient(135deg, #ffffff, #e3e8e2); }
+.fs-swatch.dark { background: linear-gradient(135deg, #15181d, #33404d); }
+.fs-swatch.gold { background: linear-gradient(135deg, #f6e6c4, #a9792b); }
+.fs-swatch.spring { background: linear-gradient(135deg, #dff5e5, #f7c7d2); }
+.fs-swatch.summer { background: linear-gradient(135deg, #c9f2fa, #f5e4a4); }
+.fs-swatch.autumn { background: linear-gradient(135deg, #f6d9b4, #bd552c); }
+.fs-swatch.winter { background: linear-gradient(135deg, #ffffff, #b8dbf2); }
+
+.fs-panel-foot {
+	margin: 10px 4px 2px;
+	font-size: 10px;
+	color: var(--mf-muted);
+	line-height: 1.5;
+}
+
+/* Login page switcher placement */
+.mf-login-head .fs-switcher .fs-panel {
+	right: 16px;
+	bottom: auto;
+	top: 54px;
+}
+
+/* Mobile header must follow the active theme, not the legacy blue gradient */
+@media (max-width: 800px) {
+	html[data-fs-theme] body > header {
+		background: var(--fwx-sidebar-bg);
+		color: var(--mf-ink);
+		border-bottom: 1px solid var(--mf-border);
+	}
+	html[data-fs-theme] header .brand,
+	html[data-fs-theme] header .brand:hover,
+	html[data-fs-theme] header .mf-brand-name {
+		color: var(--mf-ink);
+	}
+	html[data-fs-theme] header #mf-menu-toggle {
+		background: var(--mf-card);
+		color: var(--mf-ink);
+		border-color: var(--mf-border);
+	}
+	html[data-fs-theme] .mf-sidebar-foot {
+		flex-wrap: nowrap;
+		justify-content: flex-end;
+		gap: 4px;
+	}
+	html[data-fs-theme] .mf-sidebar-foot .fs-trigger {
+		width: 32px;
+		height: 32px;
+	}
+}
+
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+@keyframes fs-gold-sheen {
+	0%, 55% { background-position: 160% 0, 0 0; }
+	100% { background-position: -60% 0, 0 0; }
+}
+
+@keyframes fs-ripple {
+	0%, 100% { transform: scale(.88); opacity: .45; }
+	50% { transform: scale(1.12); opacity: .72; }
+}
+
+@keyframes fs-snow-breathe {
+	0% { opacity: .88; transform: translateX(-2px) scaleY(.88); }
+	50% { opacity: 1; transform: translateX(2px) scaleY(1.08); }
+	100% { opacity: .94; transform: translateX(0) scaleY(.97); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html[data-fs-theme] *,
+	html[data-fs-theme] *::before,
+	html[data-fs-theme] *::after {
+		animation-duration: .001ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: .001ms !important;
+	}
+	#fs-ambient { display: none; }
+}

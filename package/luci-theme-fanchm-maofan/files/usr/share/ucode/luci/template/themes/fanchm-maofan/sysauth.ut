@@ -78,14 +78,21 @@
 		<script>
 			(function() {
 				try {
-					var m = localStorage.getItem('maofan-mode') || 'auto';
+					var fs = localStorage.getItem('fs-theme');
+					var m = (fs === 'auto' || /^(light|dark|gold|spring|summer|autumn|winter)$/.test(fs))
+						? fs
+						: (localStorage.getItem('maofan-mode') || 'auto');
 					var isDark = m === 'dark' || (m === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+					var theme = (m === 'auto') ? (isDark ? 'dark' : 'light') : m;
+					document.documentElement.setAttribute('data-fs-theme', theme);
+					document.documentElement.setAttribute('data-fs-mode', m);
 					document.documentElement.setAttribute('data-darkmode', String(!!isDark));
 				} catch (e) {}
 			})();
 		</script>
 		<link rel="stylesheet" href="{{ media }}/login.css?v=1.3.2-2">
 		<link rel="stylesheet" href="{{ media }}/fanchm-login.css?v=1.0">
+		<link rel="stylesheet" href="{{ media }}/fourseasons.css?v=1.0.0-1">
 	</head>
 	<body class="mf-login-body" data-gradient="0">
 		<div class="mf-login-bg" aria-hidden="true">
@@ -345,5 +352,6 @@
 				}
 			})();
 		</script>
+		<script src="{{ media }}/fourseasons.js?v=1.0.0-1"></script>
 	</body>
 </html>

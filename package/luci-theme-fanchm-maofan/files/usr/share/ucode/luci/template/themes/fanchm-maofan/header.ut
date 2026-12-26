@@ -37,8 +37,14 @@
 		<script>
 			(function() {
 				try {
-					var m = localStorage.getItem('maofan-mode') || 'auto';
+					var fs = localStorage.getItem('fs-theme');
+					var m = (fs === 'auto' || /^(light|dark|gold|spring|summer|autumn|winter)$/.test(fs))
+						? fs
+						: (localStorage.getItem('maofan-mode') || 'auto');
 					var isDark = m === 'dark' || (m === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+					var theme = (m === 'auto') ? (isDark ? 'dark' : 'light') : m;
+					document.documentElement.setAttribute('data-fs-theme', theme);
+					document.documentElement.setAttribute('data-fs-mode', m);
 					document.documentElement.setAttribute('data-darkmode', String(!!isDark));
 					if (localStorage.getItem('maofan-sidebar') === 'collapsed')
 						document.documentElement.setAttribute('data-sidebar', 'collapsed');
@@ -52,6 +58,7 @@
 		{% if (node?.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}?v=20261225-2140">
 		{% endif %}
+		<link rel="stylesheet" href="{{ media }}/fourseasons.css?v=1.0.0-1">
 		{% if (css): %}
 		<style title="text/css">{{ css }}</style>
 		{% endif %}

@@ -1,6 +1,6 @@
-# iKuai_Openwrt
+# Openwrt_Four Seasons（OP四季主题）
 
-> 仓库：`https://github.com/tools-lfre/iKuai_Openwrt`（原 `maofan-Fanchmwrt`，项目原名 **maofan&Fanchmwrt**；已改名，安装包与界面品牌保持不变）
+> 仓库：`https://github.com/tools-lfre/Openwrt_Four-Seasons`（由 `tools-lfre/iKuai_Openwrt` 复制并独立演进而来，保留上游致谢与 Apache-2.0 许可；内部 LuCI 主题键仍为 `iKuai_Openwrt`，确保与既有安装/升级链路兼容）
 
 将 [luci-theme-maofan](https://github.com/tools-lfre/luci-theme-maofan) 的现代极简主题与家庭网络仪表盘，同 [FanchmWrt](https://github.com/fanchmwrt/fanchmwrt) / [OpenAppFilter (OAF)](https://openappfilter.com/) 的 DPI 应用识别、访问 URL 与上网行为记录整合。
 
@@ -15,15 +15,37 @@
 
 ---
 
+## OP 四季主题（3 界面模式 + 4 季节主题）
+
+在左侧栏底部「调色盘」按钮（登录页右上角同样提供）或左下角齿轮「主题与仪表盘设置」中切换，选择会自动保存到浏览器 `localStorage`，刷新与登录页保持一致。浅色 / 深色快捷按钮与设置弹窗共用同一状态源 `html[data-fs-theme]`。
+
+| 分类 | 主题 | 视觉与动效 |
+|---|---|---|
+| 界面模式 | 浅色 | 柔和白、浅灰、米白与低饱和辅助色，明亮通透、层次清晰 |
+| 界面模式 | 深色 | 深灰 / 炭黑 / 墨黑基底，低饱和高亮点缀，夜间沉浸不刺眼 |
+| 界面模式 | 金边 | 香槟金 / 玫瑰金 / 古铜金 / 浅金 / 深金层次，暖金渐变、金属光泽流光、统一金色边框与按钮 |
+| 四季主题 | 春 | 嫩绿 / 浅青 / 桃粉 / 暖白，春日渐变、花瓣飘落、卡片顶部露水与柔光花瓣点缀 |
+| 四季主题 | 夏 | 清透蓝 / 浅青 / 薄荷绿 / 阳光黄，水波纹、光斑、晶莹水珠反光、气泡上升与阳光闪烁 |
+| 四季主题 | 秋 | 枫叶红 / 焦糖橙 / 暖棕 / 麦黄 / 深金，落叶纹理、枫叶随机飘落、晨霜与暖光投影 |
+| 四季主题 | 冬 | 雪白 / 冰蓝 / 浅灰 / 冷蓝 / 银色，随机大小与速度飘雪、板块顶部自然积雪与缓慢融落变化、冰棱与雾感 |
+
+实现位于独立叠加层，不改动上游 CSS：
+
+- `package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.css`：7 套完整令牌（含仪表盘 `--fcm-*` / `--ik-*` 与登录页 `--fwx-login-*`）、卡片季节装饰、移动端头部主题适配与减少动效降级。
+- `package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.js`：主题状态机、切换器渲染/事件/状态三件套、随机装饰参数与单画布粒子引擎（页面隐藏自动暂停，尊重 `prefers-reduced-motion`）。
+- 预览与验证：`demo/fourseasons-preview.html`、`tests/verify_fourseasons.py`（无头浏览器渲染测量 7 套主题的对比度、几何边界、卡片装饰、切换器状态、120 次快速切换、125 张卡片、移动端与减少动效场景）。
+
+---
+
 ## 一键安装（在线一行命令）
 
 在**任意一台** OpenWrt / ImmortalWrt 路由器的 SSH 中执行下面这一行命令，自动检测版本、校验 SHA256、补齐 MaoFan 基础三件套、安装 FanchmWrt 官网同款仪表盘、开启 dnsmasq 域名查询日志（用于应用识别），并切换默认主题（兼容 `opkg` 24.10 与 `apk` 25.12+）。其它路由器同样使用这一条命令，无需改代码、无需刷固件：
 
 ```sh
-sh -c 'for u in "https://raw.githubusercontent.com/tools-lfre/iKuai_Openwrt/main/install.sh?v=1.0" "https://gh-proxy.com/https://raw.githubusercontent.com/tools-lfre/iKuai_Openwrt/main/install.sh?v=1.0" "https://cdn.jsdelivr.net/gh/tools-lfre/iKuai_Openwrt@main/install.sh"; do s=$(curl -fsSL -m 10 "$u") || continue; case "$s" in *DEFAULT_VER=\"1.0\"*) printf "%s\n" "$s"; exit 0;; esac; done; echo "echo Download failed; exit 1"' | sh
+sh -c 'for u in "https://raw.githubusercontent.com/tools-lfre/Openwrt_Four-Seasons/main/install.sh?v=1.0" "https://gh-proxy.com/https://raw.githubusercontent.com/tools-lfre/Openwrt_Four-Seasons/main/install.sh?v=1.0" "https://cdn.jsdelivr.net/gh/tools-lfre/Openwrt_Four-Seasons@main/install.sh"; do s=$(curl -fsSL -m 10 "$u") || continue; case "$s" in *DEFAULT_VER=\"1.0\"*) printf "%s\n" "$s"; exit 0;; esac; done; echo "echo Download failed; exit 1"' | sh
 ```
 
-> 仓库：`https://github.com/tools-lfre/iKuai_Openwrt`。命令刻意控制在 436 字符内（BusyBox 交互式 ash 单行输入超过约 512 字符会被截断并进入 `>` 续行状态）；依次尝试 GitHub 直连 / `gh-proxy.com` / jsDelivr，并校验脚本内 `DEFAULT_VER` 与当前版本一致，避免 CDN 缓存旧安装脚本导致「看似升级成功仍是旧版」，每个源 10 秒超时；安装器内部还会继续多源回退 + SHA256 校验。
+> 仓库：`https://github.com/tools-lfre/Openwrt_Four-Seasons`。命令刻意控制在 512 字符内（BusyBox 交互式 ash 单行输入超过约 512 字符会被截断并进入 `>` 续行状态）；依次尝试 GitHub 直连 / `gh-proxy.com` / jsDelivr，并校验脚本内 `DEFAULT_VER` 与当前版本一致，避免 CDN 缓存旧安装脚本导致「看似升级成功仍是旧版」，每个源 10 秒超时；安装器内部还会继续多源回退 + SHA256 校验。
 > 若路由器完全无法访问外网，可先下载 `dist/*.ipk` 放到本地 HTTP 服务，再用 `curl -fsSL <install.sh 地址> | sh -s -- --base-url http://<你的静态服务>/dist` 安装；也可用 `REPO=owner/repo` 指定仓库。
 
 常用参数：

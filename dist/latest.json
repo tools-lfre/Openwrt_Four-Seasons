@@ -1,11 +1,11 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "release": 1,
-  "package_version": "1.4",
+  "package_version": "1.5",
   "updated": "2026-12-26",
   "packages": [
-    "luci-theme-fanchm-maofan_1.4_all.ipk",
-    "luci-app-maofan-appfilter_1.4_all.ipk"
+    "luci-theme-fanchm-maofan_1.5_all.ipk",
+    "luci-app-maofan-appfilter_1.5_all.ipk"
   ],
   "base_packages": [
     "maofan-data",

@@ -9,7 +9,7 @@ REPO="${REPO:-tools-lfre/Openwrt_Four-Seasons}"
 # DEFAULT_VER is the handshake token checked by the one-line installer command.
 # PKG_VERSION is the actual package version so upgrades always replace files.
 DEFAULT_VER="1.0"
-PKG_VERSION="1.4"
+PKG_VERSION="1.5"
 META_URL=""
 BASE_URL="${BASE_URL:-}"
 MAOFAN_INSTALLER="${MAOFAN_INSTALLER:-https://raw.githubusercontent.com/tools-lfre/luci-theme-maofan/main/install.sh}"
@@ -215,18 +215,24 @@ fi
 TMP_DIR="$(mktemp -d /tmp/fanchm-install.XXXXXX)"
 
 detect_version() {
-	# PKG_VERSION is released together with this script; prefer it so a stale
-	# CDN copy of latest.json cannot make us request a removed older package.
-	if [ -n "$PKG_VERSION" ]; then printf '%s\n' "$PKG_VERSION"; return 0; fi
+	# Take the higher of PKG_VERSION and remote latest.json: a stale cached
+	# install.sh or a stale cached latest.json must never downgrade the device.
+	best="$PKG_VERSION"
 	for ch in custom raw ghfast ghproxy jsdelivr; do
 		url="$(channel_url "$ch" latest.json)" || continue
 		meta="$(fetch_text "$url" 6 || true)"
 		[ -n "$meta" ] || continue
 		ver="$(printf '%s' "$meta" | sed -n 's/.*"package_version"[[:space:]]*:[[:space:]]*"\([0-9][0-9.a-z-]*\)".*/\1/p' | head -n 1)"
 		[ -z "$ver" ] && ver="$(printf '%s' "$meta" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)"
-		if [ -n "$ver" ]; then printf '%s\n' "$ver"; return 0; fi
+		if [ -n "$ver" ]; then
+			maj_b="${best%%.*}"; min_b="${best#*.}"
+			maj_v="${ver%%.*}"; min_v="${ver#*.}"
+			if [ "$maj_v" -gt "$maj_b" ] 2>/dev/null || { [ "$maj_v" = "$maj_b" ] && [ "$min_v" -gt "$min_b" ] 2>/dev/null; }; then
+				best="$ver"
+			fi
+		fi
 	done
-	printf '%s\n' "$PKG_VERSION"
+	printf '%s\n' "$best"
 }
 
 VERSION="${REQ_VER:-$(detect_version)}"

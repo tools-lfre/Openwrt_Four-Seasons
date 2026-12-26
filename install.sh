@@ -9,7 +9,7 @@ REPO="${REPO:-tools-lfre/Openwrt_Four-Seasons}"
 # DEFAULT_VER is the handshake token checked by the one-line installer command.
 # PKG_VERSION is the actual package version so upgrades always replace files.
 DEFAULT_VER="1.0"
-PKG_VERSION="1.3"
+PKG_VERSION="1.4"
 META_URL=""
 BASE_URL="${BASE_URL:-}"
 MAOFAN_INSTALLER="${MAOFAN_INSTALLER:-https://raw.githubusercontent.com/tools-lfre/luci-theme-maofan/main/install.sh}"

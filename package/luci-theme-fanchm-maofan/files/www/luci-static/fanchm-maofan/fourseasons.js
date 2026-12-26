@@ -174,7 +174,7 @@
 		for (var i = 0; i < snowTargets.length; i++) {
 			var el = snowTargets[i].el;
 			var acc = el.__fsSnowAcc || 0;
-			el.style.setProperty('--fs-snow-h', (4 + acc * 7).toFixed(1) + 'px');
+			el.style.setProperty('--fs-snow-h', (4 + acc * 9).toFixed(1) + 'px');
 			el.style.setProperty('--fs-snow-op', (.86 + acc * .12).toFixed(2));
 		}
 	}
@@ -186,7 +186,7 @@
 			if (!t) continue;
 			var acc = t.el.__fsSnowAcc || 0;
 			if (acc > 0)
-				t.el.__fsSnowAcc = Math.max(0, acc - rand(.05, .14));
+				t.el.__fsSnowAcc = Math.max(0, acc - rand(.04, .10));
 		}
 		flushSnow();
 	}
@@ -441,7 +441,7 @@
 				refreshSnowTargets();
 				snowGeoTs = ts;
 			}
-			if (!snowMeltTs || ts - snowMeltTs > 4200) {
+			if (!snowMeltTs || ts - snowMeltTs > 5200) {
 				meltSnow();
 				snowMeltTs = ts;
 			}
@@ -476,11 +476,11 @@
 					p.x = rand(0, width);
 				}
 				// Flake lands on a card's top edge: slowly grow that card's snow pile.
-				if (p.theme === 'winter' && p.depth > .28 && p.y > prevY && snowTargets.length) {
+				if (p.theme === 'winter' && p.y > prevY && snowTargets.length) {
 					for (var t = 0; t < snowTargets.length; t++) {
 						var box = snowTargets[t];
 						if (prevY <= box.top && p.y >= box.top && p.x >= box.left && p.x <= box.right) {
-							box.el.__fsSnowAcc = Math.min(1, (box.el.__fsSnowAcc || 0) + .07);
+							box.el.__fsSnowAcc = Math.min(1, (box.el.__fsSnowAcc || 0) + .14);
 							snowDirty = true;
 							p.y = -12;
 							p.x = rand(0, width);

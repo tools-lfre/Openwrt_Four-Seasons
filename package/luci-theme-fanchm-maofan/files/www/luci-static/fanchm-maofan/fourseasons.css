@@ -787,7 +787,7 @@ html[data-fs-theme="winter"] #maincontent .ikuai-card::before {
 	z-index: 1;
 	/* No keyframe animation: snow only grows slowly on landing and melts slowly,
 	   so card borders stay rock-solid while dashboard numbers refresh. */
-	transition: height 9s linear, opacity 9s linear;
+	transition: height 7s linear, opacity 7s linear;
 	background:
 		radial-gradient(ellipse 18px calc(var(--fs-snow-h, 5px) * 1.1) at 8% 0, rgba(255, 255, 255, .98), rgba(224, 242, 254, .82) 70%, transparent 100%),
 		radial-gradient(ellipse 24px calc(var(--fs-snow-h, 5px) * 1.3) at 26% 0, rgba(255, 255, 255, .98), rgba(224, 242, 254, .82) 70%, transparent 100%),

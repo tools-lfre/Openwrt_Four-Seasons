@@ -14,8 +14,8 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist'
-VERSION = '1.0'
-BASE_VERSION = '1.0'
+VERSION = '1.1'
+BASE_VERSION = '1.1'
 BUILD_MTIME = int(time.time())
 
 PACKAGES = {

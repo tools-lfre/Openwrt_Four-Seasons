@@ -12,6 +12,8 @@
 		spring: '春季主题', summer: '夏季主题', autumn: '秋季主题', winter: '冬季主题'
 	};
 	var STORAGE_KEY = 'fs-theme';
+	var AUTO_REV_KEY = 'fs-auto-rev';
+	var AUTO_REV = '2';
 	var root = document.documentElement;
 
 	function inList(v) {
@@ -22,24 +24,54 @@
 		return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
 	}
 
+	/* Chinese solar-term seasons (四立): 立春 2/4, 立夏 5/5, 立秋 8/7, 立冬 11/7.
+	   Always evaluated in Asia/Shanghai so "中国季节" is independent of device TZ. */
+	function chinaSeason(now) {
+		var d = now || new Date();
+		var y = d.getFullYear(), m = d.getMonth() + 1, day = d.getDate();
+		try {
+			if (window.Intl && Intl.DateTimeFormat) {
+				var parts = new Intl.DateTimeFormat('en-US', {
+					timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit'
+				}).formatToParts(d);
+				for (var i = 0; i < parts.length; i++) {
+					if (parts[i].type === 'year') y = +parts[i].value;
+					else if (parts[i].type === 'month') m = +parts[i].value;
+					else if (parts[i].type === 'day') day = +parts[i].value;
+				}
+			}
+		} catch (e) {}
+		var md = m * 100 + day;
+		if (md >= 204 && md < 505) return 'spring';
+		if (md >= 505 && md < 807) return 'summer';
+		if (md >= 807 && md < 1107) return 'autumn';
+		return 'winter';
+	}
+
+	function defaultSeason() {
+		var attr = root.getAttribute('data-fs-default');
+		return inList(attr) === attr ? attr : chinaSeason();
+	}
+
 	function readStored() {
 		try {
 			var v = localStorage.getItem(STORAGE_KEY);
+			var rev = localStorage.getItem(AUTO_REV_KEY);
+			// On a fresh install or a version bump, adopt the Chinese solar-term
+			// season computed at install time (or locally as fallback).
+			if (rev !== AUTO_REV)
+				return defaultSeason();
 			if (v === 'auto')
 				return 'auto';
 			if (inList(v) === v)
 				return v;
-			// Migrate a legacy maofan light/dark preference once.
-			var legacy = localStorage.getItem('maofan-mode');
-			if (legacy === 'dark' || legacy === 'light')
-				return legacy;
 		} catch (e) {}
-		return 'auto';
+		return defaultSeason();
 	}
 
 	function resolved(pref) {
 		if (pref === 'auto')
-			return systemDark() ? 'dark' : 'light';
+			return defaultSeason();
 		return inList(pref);
 	}
 
@@ -74,7 +106,7 @@
 		for (var i = 0; i < cards.length; i++) {
 			var el = cards[i];
 			if (theme === 'winter') {
-				el.style.setProperty('--fs-snow-h', rand(10, 21).toFixed(1) + 'px');
+				el.style.setProperty('--fs-snow-h', rand(13, 25).toFixed(1) + 'px');
 				el.style.setProperty('--fs-snow-dur', rand(12, 26).toFixed(1) + 's');
 				el.style.setProperty('--fs-snow-delay', (-rand(0, 14)).toFixed(1) + 's');
 			} else if (theme === 'autumn') {
@@ -103,19 +135,19 @@
 	 * Canvas ambient particle engine
 	 * ------------------------------------------------------------------ */
 	var PALETTES = {
-		spring: ['#f6b8c8', '#ffd9e3', '#bfe6c8', '#fff7e8'],
-		summer: ['#7adbe8', '#b8f0f6', '#ffe58a', '#ffffff'],
-		autumn: ['#d16032', '#e08d3c', '#b5422c', '#d8b25a', '#8b5734'],
-		winter: ['#ffffff', '#e6f3ff', '#cbe4f8'],
+		spring: ['#ff6b9d', '#fb7185', '#fda4af', '#34d399', '#ffe4e6'],
+		summer: ['#67e8f9', '#22d3ee', '#38bdf8', '#fde047', '#ffffff'],
+		autumn: ['#ef4444', '#f97316', '#fb923c', '#fbbf24', '#dc2626'],
+		winter: ['#ffffff', '#f0f9ff', '#e0f2fe', '#bae6fd', '#ffffff'],
 		gold: ['#d9b66f', '#f0dca8', '#b8893c', '#fff4d2']
 	};
 
 	function targetCount(theme) {
 		if (!PALETTES[theme])
 			return 0;
-		var base = { spring: 26, summer: 28, autumn: 22, winter: 46, gold: 20 }[theme];
-		var scale = Math.min(1.4, Math.max(.45, width / 1440));
-		return Math.max(8, Math.round(base * scale));
+		var base = { spring: 44, summer: 48, autumn: 42, winter: 110, gold: 24 }[theme];
+		var scale = Math.min(1.35, Math.max(.5, width / 1440));
+		return Math.max(12, Math.round(base * scale));
 	}
 
 	function makeParticle(theme, initial) {
@@ -123,35 +155,40 @@
 			theme: theme,
 			x: rand(0, width),
 			y: initial ? rand(0, height) : (theme === 'summer' || theme === 'gold' ? height + 12 : -12),
-			size: rand(2, 5),
-			alpha: rand(.3, .85),
-			vy: rand(.25, .85),
-			vx: rand(-.22, .22),
+			size: rand(3, 7),
+			alpha: rand(.55, 1),
+			depth: Math.random(),
+			vy: rand(.35, 1.1),
+			vx: rand(-.28, .28),
 			phase: rand(0, Math.PI * 2),
 			spin: rand(-.02, .02),
 			angle: rand(0, Math.PI * 2),
 			color: PALETTES[theme][Math.floor(Math.random() * PALETTES[theme].length)]
 		};
 		if (theme === 'winter') {
-			p.size = rand(1.4, 5.2);
-			p.alpha = rand(.35, .95);
-			p.vy = rand(.28, 1.25);
-			p.vx = rand(-.35, .35);
+			// Three depth planes: far = fine dust, mid = crisp flakes, near = bright 6-arm crystals
+			p.depth = Math.random();
+			p.size = p.depth > .68 ? rand(6.5, 11.5) : (p.depth > .28 ? rand(3.6, 6) : rand(1.3, 2.5));
+			p.alpha = p.depth > .68 ? rand(.9, 1) : (p.depth > .28 ? rand(.7, .95) : rand(.45, .72));
+			p.vy = .35 + p.depth * 1.35;
+			p.vx = rand(-.4, .4);
+			p.color = p.depth > .3 ? '#ffffff' : '#bae6fd';
 		} else if (theme === 'autumn') {
-			p.size = rand(4, 8.5);
-			p.alpha = rand(.45, .9);
-			p.vy = rand(.35, 1.05);
+			p.size = rand(6, 12.5);
+			p.alpha = rand(.7, 1);
+			p.vy = rand(.45, 1.25);
 		} else if (theme === 'spring') {
-			p.size = rand(3, 6.5);
-			p.vy = rand(.22, .65);
+			p.size = rand(4.5, 9.5);
+			p.alpha = rand(.65, 1);
+			p.vy = rand(.3, .85);
 		} else if (theme === 'summer') {
-			p.size = rand(2, 6);
-			p.vy = -rand(.25, .85);
-			p.alpha = rand(.22, .62);
+			p.size = rand(3, 9);
+			p.vy = -rand(.3, 1.05);
+			p.alpha = rand(.38, .88);
 		} else if (theme === 'gold') {
-			p.size = rand(1, 2.8);
+			p.size = rand(1.2, 3.2);
 			p.vy = -rand(.08, .32);
-			p.alpha = rand(.25, .75);
+			p.alpha = rand(.3, .8);
 		}
 		return p;
 	}
@@ -194,10 +231,18 @@
 		ctx.translate(p.x, p.y);
 		ctx.rotate(p.angle);
 		ctx.globalAlpha = p.alpha;
+		ctx.shadowColor = 'rgba(251, 113, 133, .65)';
+		ctx.shadowBlur = p.size * .9;
 		ctx.fillStyle = p.color;
 		ctx.beginPath();
-		ctx.ellipse(0, 0, p.size, p.size * .56, 0, 0, Math.PI * 2);
+		ctx.ellipse(0, 0, p.size, p.size * .58, 0, 0, Math.PI * 2);
 		ctx.fill();
+		ctx.shadowBlur = 0;
+		ctx.strokeStyle = 'rgba(255, 255, 255, .72)';
+		ctx.lineWidth = .9;
+		ctx.beginPath();
+		ctx.ellipse(0, 0, p.size, p.size * .58, 0, 0, Math.PI * 2);
+		ctx.stroke();
 		ctx.restore();
 	}
 
@@ -207,6 +252,8 @@
 		ctx.translate(p.x, p.y);
 		ctx.rotate(p.angle);
 		ctx.globalAlpha = p.alpha;
+		ctx.shadowColor = 'rgba(249, 115, 22, .70)';
+		ctx.shadowBlur = s * .75;
 		ctx.fillStyle = p.color;
 		ctx.beginPath();
 		ctx.moveTo(0, -s);
@@ -221,20 +268,30 @@
 		ctx.lineTo(-s * .36, -s * .38);
 		ctx.closePath();
 		ctx.fill();
+		ctx.shadowBlur = 0;
+		ctx.strokeStyle = 'rgba(255, 237, 213, .80)';
+		ctx.lineWidth = .9;
+		ctx.beginPath();
+		ctx.moveTo(0, -s * .85);
+		ctx.lineTo(0, s * .62);
+		ctx.stroke();
 		ctx.restore();
 	}
 
 	function drawBubble(p) {
 		ctx.save();
 		ctx.globalAlpha = p.alpha;
+		ctx.shadowColor = 'rgba(34, 211, 238, .75)';
+		ctx.shadowBlur = p.size * .9;
 		ctx.strokeStyle = p.color;
-		ctx.lineWidth = 1;
+		ctx.lineWidth = 1.3;
 		ctx.beginPath();
 		ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
 		ctx.stroke();
-		ctx.fillStyle = 'rgba(255,255,255,.5)';
+		ctx.shadowBlur = 0;
+		ctx.fillStyle = 'rgba(255, 255, 255, .85)';
 		ctx.beginPath();
-		ctx.arc(p.x - p.size * .3, p.y - p.size * .3, Math.max(.7, p.size * .24), 0, Math.PI * 2);
+		ctx.arc(p.x - p.size * .3, p.y - p.size * .32, Math.max(1, p.size * .26), 0, Math.PI * 2);
 		ctx.fill();
 		ctx.restore();
 	}
@@ -243,22 +300,57 @@
 		ctx.save();
 		ctx.globalAlpha = p.alpha;
 		ctx.fillStyle = p.color;
-		if (p.size < 2.8) {
-			ctx.beginPath();
-			ctx.arc(p.x, p.y, p.size * .6, 0, Math.PI * 2);
-			ctx.fill();
-		} else {
+		ctx.strokeStyle = p.color;
+		if (p.depth > .68) {
+			// Near-plane six-arm crystal: crisp geometry, restrained halo
 			ctx.translate(p.x, p.y);
 			ctx.rotate(p.angle);
-			ctx.strokeStyle = p.color;
-			ctx.lineWidth = .85;
+			ctx.shadowColor = 'rgba(186, 230, 253, .65)';
+			ctx.shadowBlur = p.size * .42;
+			ctx.lineWidth = Math.max(1.6, p.size * .15);
+			ctx.lineCap = 'round';
 			for (var k = 0; k < 3; k++) {
 				ctx.rotate(Math.PI / 3);
 				ctx.beginPath();
 				ctx.moveTo(-p.size, 0);
 				ctx.lineTo(p.size, 0);
 				ctx.stroke();
+				var bx = p.size * .58;
+				ctx.lineWidth = Math.max(1.1, p.size * .10);
+				ctx.beginPath();
+				ctx.moveTo(bx, 0);
+				ctx.lineTo(bx + p.size * .30, -p.size * .28);
+				ctx.moveTo(bx, 0);
+				ctx.lineTo(bx + p.size * .30, p.size * .28);
+				ctx.moveTo(-bx, 0);
+				ctx.lineTo(-bx - p.size * .30, -p.size * .28);
+				ctx.moveTo(-bx, 0);
+				ctx.lineTo(-bx - p.size * .30, p.size * .28);
+				ctx.stroke();
+				ctx.lineWidth = Math.max(1.6, p.size * .15);
 			}
+			ctx.beginPath();
+			ctx.arc(0, 0, Math.max(1.4, p.size * .13), 0, Math.PI * 2);
+			ctx.fill();
+		} else if (p.depth > .28) {
+			ctx.shadowColor = 'rgba(224, 242, 254, .45)';
+			ctx.shadowBlur = p.size * .35;
+			ctx.translate(p.x, p.y);
+			ctx.rotate(p.angle);
+			ctx.lineWidth = 1.5;
+			for (var j = 0; j < 3; j++) {
+				ctx.rotate(Math.PI / 3);
+				ctx.beginPath();
+				ctx.moveTo(-p.size, 0);
+				ctx.lineTo(p.size, 0);
+				ctx.stroke();
+			}
+		} else {
+			ctx.shadowColor = 'rgba(186, 230, 253, .35)';
+			ctx.shadowBlur = p.size * .6;
+			ctx.beginPath();
+			ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+			ctx.fill();
 		}
 		ctx.restore();
 	}
@@ -336,6 +428,10 @@
 		particles = [];
 		if (ctx)
 			ctx.clearRect(0, 0, width, height);
+		if (canvas && canvas.parentNode)
+			canvas.parentNode.removeChild(canvas);
+		canvas = null;
+		ctx = null;
 	}
 
 	/* ------------------------------------------------------------------
@@ -351,8 +447,9 @@
 				sw.trigger.title = LABELS[current] + ' · 切换界面 / 四季主题';
 			}
 			var opts = sw.panel.querySelectorAll('[data-fs-choice]');
+			var activeKey = pref === 'auto' ? 'auto-season' : current;
 			for (var j = 0; j < opts.length; j++) {
-				var active = opts[j].getAttribute('data-fs-choice') === (pref === 'auto' ? 'auto' : current);
+				var active = opts[j].getAttribute('data-fs-choice') === activeKey;
 				opts[j].classList.toggle('is-active', active);
 				opts[j].setAttribute('aria-pressed', String(active));
 			}
@@ -447,8 +544,15 @@
 
 		var foot = document.createElement('div');
 		foot.className = 'fs-panel-foot';
-		foot.textContent = '选择后自动记住；粒子效果随季节变化，尊重系统「减少动态效果」设置。';
+		foot.textContent = '安装后默认按中国节气自动选季，手动选择会记住；尊重系统「减少动态效果」。';
 		panel.appendChild(foot);
+
+		var autoBtn = document.createElement('button');
+		autoBtn.type = 'button';
+		autoBtn.className = 'fs-auto-btn';
+		autoBtn.setAttribute('data-fs-choice', 'auto-season');
+		autoBtn.textContent = '跟随中国节气（当前：' + LABELS[chinaSeason()] + '）';
+		panel.appendChild(autoBtn);
 
 		wrap.appendChild(trigger);
 		wrap.appendChild(panel);
@@ -491,16 +595,17 @@
 	 * Public state controller — single entry point for every mode change
 	 * ------------------------------------------------------------------ */
 	function apply(next) {
-		var want = (next === 'auto') ? 'auto' : inList(next);
+		var want = (next === 'auto' || next === 'auto-season') ? 'auto' : inList(next);
 		pref = want;
 		current = resolved(want);
 		root.setAttribute('data-fs-theme', current);
 		root.setAttribute('data-fs-mode', want);
-		root.setAttribute('data-darkmode', String(current === 'dark' ? 'true' : 'false'));
+		root.setAttribute('data-darkmode', String(current === 'light' || current === 'gold' ? 'false' : 'true'));
 		root.setAttribute('data-theme-mode', want === 'auto' ? 'auto' : current);
 		try {
+			localStorage.setItem(AUTO_REV_KEY, AUTO_REV);
 			if (want === 'auto')
-				localStorage.removeItem(STORAGE_KEY);
+				localStorage.setItem(STORAGE_KEY, 'auto');
 			else
 				localStorage.setItem(STORAGE_KEY, want);
 			if (current === 'dark')
@@ -542,6 +647,7 @@
 	window.FourSeasons = {
 		MODES: MODES,
 		LABELS: LABELS,
+		chinaSeason: chinaSeason,
 		get: function() { return pref; },
 		getResolved: function() { return current; },
 		apply: apply,

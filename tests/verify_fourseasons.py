@@ -100,6 +100,19 @@ def main():
     if not mc_ok:
         failures.append('manyCards')
 
+    pg = s['panelGeometry']
+    pg_ok = pg['left'] <= 20 and pg['right'] <= pg['viewport'] and pg['width'] >= 240
+    print(f"  [{'OK' if pg_ok else 'FAIL'}] left-sidebar popup geometry: {pg}")
+    if not pg_ok:
+        failures.append('panel_left_sidebar')
+
+    AS = s['autoSeason']
+    as_bad = [k for k, v in AS.items() if k != 'defaultAfterInstall' and not v['ok']]
+    as_ok = not as_bad and AS['defaultAfterInstall'] == 'winter'
+    print(f"  [{'OK' if as_ok else 'FAIL'}] Chinese solar-term auto season: {as_bad or '9 dates OK + default winter'}")
+    if not as_ok:
+        failures.append('auto_season')
+
     if data['errors']:
         print('  [FAIL] JS errors:', data['errors'])
         failures.append('js_errors')

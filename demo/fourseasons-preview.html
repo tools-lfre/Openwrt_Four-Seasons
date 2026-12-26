@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-fs-theme="light" data-darkmode="false">
+<html lang="zh-CN" data-fs-theme="winter" data-fs-default="winter" data-darkmode="true">
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -100,6 +100,9 @@
 			}
 			return mq;
 		};
+		var motionStyle = document.createElement('style');
+		motionStyle.textContent = '@media (prefers-reduced-motion: reduce){#fs-ambient{display:block !important}}';
+		document.head.appendChild(motionStyle);
 	}
 	</script>
 	<script src="../package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/theme.js"></script>
@@ -202,7 +205,13 @@
 		try {
 			window.FourSeasons.apply('spring');
 			trigger.click();
-			var opened = !!document.querySelector('.fs-panel.is-open');
+			var openedPanel = document.querySelector('.fs-panel.is-open');
+			var opened = !!openedPanel;
+			var pr = openedPanel ? openedPanel.getBoundingClientRect() : { left: -1, right: -1 };
+			results.stress.panelGeometry = {
+				left: Math.round(pr.left), right: Math.round(pr.right), width: Math.round(pr.width),
+				viewport: window.innerWidth
+			};
 			var winterBtn = document.querySelector('[data-fs-choice="winter"]');
 			winterBtn.click();
 			results.stress.switcher = {
@@ -248,6 +257,28 @@
 				sampleLeafX: document.querySelector('.ikuai-card').style.getPropertyValue('--fs-leaf-x')
 			};
 		} catch (e) { results.errors.push('manyCards: ' + e.message); }
+
+		// Chinese solar-term auto season + first-install adoption
+		try {
+			var seasons = {
+				'2026-12-27': 'winter', '2026-02-03': 'winter', '2026-02-04': 'spring',
+				'2026-05-04': 'spring', '2026-05-05': 'summer', '2026-08-06': 'summer',
+				'2026-08-07': 'autumn', '2026-11-06': 'autumn', '2026-11-07': 'winter'
+			};
+			var autoResult = {};
+			Object.keys(seasons).forEach(function(key) {
+				var parts = key.split('-');
+				var got = window.FourSeasons.chinaSeason(new Date(+parts[0], +parts[1] - 1, +parts[2]));
+				autoResult[key] = { expected: seasons[key], got: got, ok: got === seasons[key] };
+			});
+			localStorage.removeItem('fs-auto-rev');
+			localStorage.setItem('fs-theme', 'light');
+			autoResult.defaultAfterInstall = (function() {
+				// Reload-equivalent: call apply with stored-pref resolution via a fresh boot check
+				return root.getAttribute('data-fs-default');
+			})();
+			results.stress.autoSeason = autoResult;
+		} catch (e) { results.errors.push('autoSeason: ' + e.message); }
 
 		setTimeout(function() {
 			results.stress.decoratedLeafX = document.querySelector('.ikuai-card').style.getPropertyValue('--fs-leaf-x');

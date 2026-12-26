@@ -141,7 +141,7 @@ function createModal() {
 	navSelect.appendChild(option('top', '顶部导航栏'));
 
 	var modeSelect = document.createElement('select');
-	modeSelect.appendChild(option('auto', '跟随系统（浅色 / 深色）'));
+	modeSelect.appendChild(option('auto', '跟随中国节气（自动选季）'));
 	modeSelect.appendChild(option('light', '浅色模式'));
 	modeSelect.appendChild(option('dark', '深色模式'));
 	modeSelect.appendChild(option('gold', '金边模式'));

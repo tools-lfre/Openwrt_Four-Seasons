@@ -6,7 +6,10 @@
 set -eu
 
 REPO="${REPO:-tools-lfre/Openwrt_Four-Seasons}"
+# DEFAULT_VER is the handshake token checked by the one-line installer command.
+# PKG_VERSION is the actual package version so upgrades always replace files.
 DEFAULT_VER="1.0"
+PKG_VERSION="1.1"
 META_URL=""
 BASE_URL="${BASE_URL:-}"
 MAOFAN_INSTALLER="${MAOFAN_INSTALLER:-https://raw.githubusercontent.com/tools-lfre/luci-theme-maofan/main/install.sh}"
@@ -212,9 +215,9 @@ fi
 TMP_DIR="$(mktemp -d /tmp/fanchm-install.XXXXXX)"
 
 detect_version() {
-	# DEFAULT_VER is released together with this script; prefer it so a stale
+	# PKG_VERSION is released together with this script; prefer it so a stale
 	# CDN copy of latest.json cannot make us request a removed older package.
-	if [ -n "$DEFAULT_VER" ]; then printf '%s\n' "$DEFAULT_VER"; return 0; fi
+	if [ -n "$PKG_VERSION" ]; then printf '%s\n' "$PKG_VERSION"; return 0; fi
 	for ch in custom raw ghfast ghproxy jsdelivr; do
 		url="$(channel_url "$ch" latest.json)" || continue
 		meta="$(fetch_text "$url" 6 || true)"
@@ -223,7 +226,7 @@ detect_version() {
 		[ -z "$ver" ] && ver="$(printf '%s' "$meta" | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"v\{0,1\}\([0-9][0-9.]*\)".*/\1/p' | head -n 1)"
 		if [ -n "$ver" ]; then printf '%s\n' "$ver"; return 0; fi
 	done
-	printf '%s\n' "$DEFAULT_VER"
+	printf '%s\n' "$PKG_VERSION"
 }
 
 VERSION="${REQ_VER:-$(detect_version)}"
@@ -441,16 +444,35 @@ if [ "$AUTO_ENABLE" -eq 1 ] && command -v uci >/dev/null 2>&1; then
 	uci set luci.themes.iKuai_Openwrt='/luci-static/fanchm-maofan'
 	uci set luci.main.mediaurlbase='/luci-static/fanchm-maofan'
 	uci commit luci
+
+	# Chinese solar-term seasons (四立) evaluated in Asia/Shanghai:
+	# 立春 0204, 立夏 0505, 立秋 0807, 立冬 1107.
+	cn_date="$(TZ=Asia/Shanghai date +%Y-%m-%d 2>/dev/null || date +%Y-%m-%d)"
+	cn_md="$(TZ=Asia/Shanghai date +%m%d 2>/dev/null || date +%m%d)"
+	cn_num="$(printf '%s' "$cn_md" | sed 's/^0*//')"
+	if [ "${cn_num:-0}" -ge 204 ] && [ "${cn_num:-0}" -lt 505 ] 2>/dev/null; then
+		FS_SEASON="spring"
+	elif [ "${cn_num:-0}" -ge 505 ] && [ "${cn_num:-0}" -lt 807 ] 2>/dev/null; then
+		FS_SEASON="summer"
+	elif [ "${cn_num:-0}" -ge 807 ] && [ "${cn_num:-0}" -lt 1107 ] 2>/dev/null; then
+		FS_SEASON="autumn"
+	else
+		FS_SEASON="winter"
+	fi
+
+	touch /etc/config/maofan
+	uci set maofan.main='main' 2>/dev/null || true
+	uci set maofan.main.fs_theme="$FS_SEASON" 2>/dev/null || true
+	uci set maofan.main.fs_auto_rev='2' 2>/dev/null || true
 	# Brand title uses maofan.main.brand_title as the single source of truth,
 	# so the gear settings panel and the top-left wordmark always stay in sync.
 	cur_brand="$(uci -q get maofan.main.brand_title || true)"
 	if [ -z "$cur_brand" ] || [ "$cur_brand" = '智能组网硬件载体CPE' ] || [ "$cur_brand" = 'FanchmWrt' ]; then
-		touch /etc/config/maofan
-		uci set maofan.main='main' 2>/dev/null || true
 		uci set maofan.main.brand_title='极速互联-CPE' 2>/dev/null || true
-		uci commit maofan 2>/dev/null || true
 	fi
-	log "已自动启用 OP四季主题"
+	uci commit maofan 2>/dev/null || true
+	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache
+	log "已自动启用 OP四季主题（按中国节气 ${cn_date} 默认：${FS_SEASON}）"
 fi
 
 lan_ip="$(uci -q get network.lan.ipaddr 2>/dev/null | awk '{print $1}' | cut -d/ -f1 || true)"

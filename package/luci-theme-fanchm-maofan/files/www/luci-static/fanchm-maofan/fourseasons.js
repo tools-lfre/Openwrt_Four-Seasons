@@ -106,9 +106,9 @@
 		for (var i = 0; i < cards.length; i++) {
 			var el = cards[i];
 			if (theme === 'winter') {
-				el.style.setProperty('--fs-snow-h', rand(13, 25).toFixed(1) + 'px');
-				el.style.setProperty('--fs-snow-dur', rand(12, 26).toFixed(1) + 's');
-				el.style.setProperty('--fs-snow-delay', (-rand(0, 14)).toFixed(1) + 's');
+				el.style.setProperty('--fs-snow-h', rand(4, 7).toFixed(1) + 'px');
+				el.style.setProperty('--fs-snow-dur', rand(24, 38).toFixed(1) + 's');
+				el.style.setProperty('--fs-snow-delay', (-rand(0, 20)).toFixed(1) + 's');
 			} else if (theme === 'autumn') {
 				el.style.setProperty('--fs-leaf-x', rand(66, 92).toFixed(1) + '%');
 				el.style.setProperty('--fs-leaf-rot', rand(-45, 55).toFixed(1) + 'deg');
@@ -145,8 +145,8 @@
 	function targetCount(theme) {
 		if (!PALETTES[theme])
 			return 0;
-		var base = { spring: 44, summer: 48, autumn: 42, winter: 110, gold: 24 }[theme];
-		var scale = Math.min(1.35, Math.max(.5, width / 1440));
+		var base = { spring: 44, summer: 48, autumn: 42, winter: 34, gold: 24 }[theme];
+		var scale = Math.min(theme === 'winter' ? 1.1 : 1.35, Math.max(.5, width / 1440));
 		return Math.max(12, Math.round(base * scale));
 	}
 
@@ -166,12 +166,12 @@
 			color: PALETTES[theme][Math.floor(Math.random() * PALETTES[theme].length)]
 		};
 		if (theme === 'winter') {
-			// Three depth planes: far = fine dust, mid = crisp flakes, near = bright 6-arm crystals
+			// Three depth planes: fine dust, crisp flakes, bright 6-arm crystals (compact for low-power routers)
 			p.depth = Math.random();
-			p.size = p.depth > .68 ? rand(6.5, 11.5) : (p.depth > .28 ? rand(3.6, 6) : rand(1.3, 2.5));
-			p.alpha = p.depth > .68 ? rand(.9, 1) : (p.depth > .28 ? rand(.7, .95) : rand(.45, .72));
-			p.vy = .35 + p.depth * 1.35;
-			p.vx = rand(-.4, .4);
+			p.size = p.depth > .68 ? rand(3.2, 5.2) : (p.depth > .28 ? rand(2.2, 3.4) : rand(1, 1.8));
+			p.alpha = p.depth > .68 ? rand(.82, .96) : (p.depth > .28 ? rand(.62, .86) : rand(.4, .64));
+			p.vy = .22 + p.depth * .72;
+			p.vx = rand(-.24, .24);
 			p.color = p.depth > .3 ? '#ffffff' : '#bae6fd';
 		} else if (theme === 'autumn') {
 			p.size = rand(6, 12.5);
@@ -302,12 +302,10 @@
 		ctx.fillStyle = p.color;
 		ctx.strokeStyle = p.color;
 		if (p.depth > .68) {
-			// Near-plane six-arm crystal: crisp geometry, restrained halo
+			// Near-plane six-arm crystal: crisp geometry, no shadowBlur (router-friendly)
 			ctx.translate(p.x, p.y);
 			ctx.rotate(p.angle);
-			ctx.shadowColor = 'rgba(186, 230, 253, .65)';
-			ctx.shadowBlur = p.size * .42;
-			ctx.lineWidth = Math.max(1.6, p.size * .15);
+			ctx.lineWidth = Math.max(1, p.size * .16);
 			ctx.lineCap = 'round';
 			for (var k = 0; k < 3; k++) {
 				ctx.rotate(Math.PI / 3);
@@ -316,7 +314,7 @@
 				ctx.lineTo(p.size, 0);
 				ctx.stroke();
 				var bx = p.size * .58;
-				ctx.lineWidth = Math.max(1.1, p.size * .10);
+				ctx.lineWidth = Math.max(.8, p.size * .10);
 				ctx.beginPath();
 				ctx.moveTo(bx, 0);
 				ctx.lineTo(bx + p.size * .30, -p.size * .28);
@@ -327,17 +325,15 @@
 				ctx.moveTo(-bx, 0);
 				ctx.lineTo(-bx - p.size * .30, p.size * .28);
 				ctx.stroke();
-				ctx.lineWidth = Math.max(1.6, p.size * .15);
+				ctx.lineWidth = Math.max(1, p.size * .16);
 			}
 			ctx.beginPath();
-			ctx.arc(0, 0, Math.max(1.4, p.size * .13), 0, Math.PI * 2);
+			ctx.arc(0, 0, Math.max(1, p.size * .13), 0, Math.PI * 2);
 			ctx.fill();
 		} else if (p.depth > .28) {
-			ctx.shadowColor = 'rgba(224, 242, 254, .45)';
-			ctx.shadowBlur = p.size * .35;
 			ctx.translate(p.x, p.y);
 			ctx.rotate(p.angle);
-			ctx.lineWidth = 1.5;
+			ctx.lineWidth = 1;
 			for (var j = 0; j < 3; j++) {
 				ctx.rotate(Math.PI / 3);
 				ctx.beginPath();
@@ -346,8 +342,6 @@
 				ctx.stroke();
 			}
 		} else {
-			ctx.shadowColor = 'rgba(186, 230, 253, .35)';
-			ctx.shadowBlur = p.size * .6;
 			ctx.beginPath();
 			ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
 			ctx.fill();
@@ -369,6 +363,11 @@
 		rafId = 0;
 		if (!ctx || reduced || document.hidden)
 			return;
+		// Cap redraws to ~30fps to stay smooth on low-power router CPUs.
+		if (lastTs && ts - lastTs < 32) {
+			rafId = requestAnimationFrame(step);
+			return;
+		}
 		var dt = lastTs ? Math.min(2.5, (ts - lastTs) / 16.67) : 1;
 		lastTs = ts;
 		ctx.clearRect(0, 0, width, height);

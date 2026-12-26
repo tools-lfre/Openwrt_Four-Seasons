@@ -780,19 +780,17 @@ html[data-fs-theme="winter"] #maincontent .ikuai-card::before {
 	content: "";
 	position: absolute;
 	inset: 0 0 auto 0;
-	height: var(--fs-snow-h, 16px);
-	border-radius: inherit inherit 45% 45% / inherit inherit 70% 70%;
+	height: var(--fs-snow-h, 5px);
+	border-radius: inherit inherit 40% 40% / inherit inherit 60% 60%;
 	pointer-events: none;
 	z-index: 1;
-	filter: drop-shadow(0 2px 8px rgba(186, 230, 253, .38));
 	background:
-		radial-gradient(ellipse 24px var(--fs-snow-h, 16px) at 10% 0, #ffffff, rgba(224, 242, 254, .92) 72%, transparent 100%),
-		radial-gradient(ellipse 30px calc(var(--fs-snow-h, 16px) * 1.2) at 34% 0, #ffffff, rgba(224, 242, 254, .92) 72%, transparent 100%),
-		radial-gradient(ellipse 26px var(--fs-snow-h, 16px) at 58% 0, #ffffff, rgba(224, 242, 254, .92) 72%, transparent 100%),
-		radial-gradient(ellipse 32px calc(var(--fs-snow-h, 16px) * 1.15) at 82% 0, #ffffff, rgba(224, 242, 254, .92) 72%, transparent 100%),
-		radial-gradient(ellipse 20px calc(var(--fs-snow-h, 16px) * .95) at 98% 0, #ffffff, transparent 100%),
-		linear-gradient(180deg, #ffffff 0%, rgba(186, 230, 253, .55) 74%, transparent);
-	animation: fs-snow-breathe var(--fs-snow-dur, 18s) ease-in-out var(--fs-snow-delay, 0s) infinite alternate;
+		radial-gradient(ellipse 16px var(--fs-snow-h, 5px) at 10% 0, rgba(255, 255, 255, .96), rgba(224, 242, 254, .78) 72%, transparent 100%),
+		radial-gradient(ellipse 20px var(--fs-snow-h, 5px) at 34% 0, rgba(255, 255, 255, .96), rgba(224, 242, 254, .78) 72%, transparent 100%),
+		radial-gradient(ellipse 18px var(--fs-snow-h, 5px) at 58% 0, rgba(255, 255, 255, .96), rgba(224, 242, 254, .78) 72%, transparent 100%),
+		radial-gradient(ellipse 21px var(--fs-snow-h, 5px) at 82% 0, rgba(255, 255, 255, .96), rgba(224, 242, 254, .78) 72%, transparent 100%),
+		linear-gradient(180deg, rgba(255, 255, 255, .92) 0%, rgba(186, 230, 253, .32) 70%, transparent);
+	animation: fs-snow-breathe var(--fs-snow-dur, 28s) ease-in-out var(--fs-snow-delay, 0s) infinite alternate;
 }
 
 html[data-fs-theme="winter"] #maincontent .cbi-section::after,
@@ -803,17 +801,15 @@ html[data-fs-theme="winter"] #maincontent .ikuai-card::after {
 	content: "";
 	position: absolute;
 	top: 0;
-	right: 18px;
-	width: 46px;
-	height: 18px;
+	right: 14px;
+	width: 28px;
+	height: 8px;
 	pointer-events: none;
-	opacity: .95;
-	filter: drop-shadow(0 0 6px rgba(125, 211, 252, .75));
+	opacity: .8;
 	background:
-		linear-gradient(180deg, #e0f2fe, rgba(125, 211, 252, .14)) 4px 0 / 3px 12px no-repeat,
-		linear-gradient(180deg, #ffffff, rgba(125, 211, 252, .14)) 13px 0 / 2px 18px no-repeat,
-		linear-gradient(180deg, #e0f2fe, rgba(125, 211, 252, .14)) 23px 0 / 3px 9px no-repeat,
-		linear-gradient(180deg, #ffffff, rgba(125, 211, 252, .14)) 33px 0 / 2px 14px no-repeat;
+		linear-gradient(180deg, #e0f2fe, rgba(125, 211, 252, .12)) 3px 0 / 2px 5px no-repeat,
+		linear-gradient(180deg, #ffffff, rgba(125, 211, 252, .12)) 10px 0 / 2px 8px no-repeat,
+		linear-gradient(180deg, #e0f2fe, rgba(125, 211, 252, .12)) 18px 0 / 2px 4px no-repeat;
 }
 
 /* Arctic cold low fog & irregular aurora haze (no cheap repeating dot grid) */
@@ -1045,9 +1041,9 @@ html[data-fs-theme="autumn"] .fs-panel { border-top-color: rgba(251, 146, 60, .7
 }
 
 @keyframes fs-snow-breathe {
-	0% { opacity: .88; transform: translateX(-2px) scaleY(.88); }
-	50% { opacity: 1; transform: translateX(2px) scaleY(1.08); }
-	100% { opacity: .94; transform: translateX(0) scaleY(.97); }
+	0% { opacity: .80; }
+	50% { opacity: .95; }
+	100% { opacity: .86; }
 }
 
 @keyframes fs-pop-in {

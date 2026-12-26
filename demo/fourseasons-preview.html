@@ -189,7 +189,19 @@
 					bgImage: bodyCs.backgroundImage !== 'none',
 					cardBefore: before.content !== 'none' && parseFloat(before.height) > 0,
 					cardBeforeHeight: parseFloat(before.height),
-					cardAfter: after.content !== 'none',
+					cardAfterHeight: after.content !== 'none' ? parseFloat(after.height) : 0,
+					snowAnimTransform: (function() {
+						try {
+							for (var s = 0; s < document.styleSheets.length; s++) {
+								var rules = document.styleSheets[s].cssRules;
+								for (var r = 0; r < rules.length; r++) {
+									if (rules[r].type === CSSRule.KEYFRAMES_RULE && rules[r].name === 'fs-snow-breathe')
+										return /transform/.test(rules[r].cssText);
+								}
+							}
+						} catch (e) {}
+						return false;
+					})(),
 					canvas: !!document.getElementById('fs-ambient'),
 					controlOverflow: overflow,
 					activeOptions: document.querySelectorAll('.fs-option.is-active').length,

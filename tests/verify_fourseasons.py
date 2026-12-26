@@ -74,6 +74,19 @@ def main():
             f"overflow={t['controlOverflow']} darkmode={t['darkmode']}"
         )
 
+    w = data['themes']['winter']
+    winter_ok = (
+        w['cardBeforeHeight'] <= 8
+        and w['cardAfterHeight'] <= 8
+        and not w['snowAnimTransform']
+    )
+    print(
+        f"  [{'OK' if winter_ok else 'FAIL'}] winter snow cap compact & static: "
+        f"cap={w['cardBeforeHeight']}px icicle={w['cardAfterHeight']}px animTransform={w['snowAnimTransform']}"
+    )
+    if not winter_ok:
+        failures.append('winter-snow-cap')
+
     print('=== interactive & stress ===')
     s = data['stress']
     sw = s['switcher']

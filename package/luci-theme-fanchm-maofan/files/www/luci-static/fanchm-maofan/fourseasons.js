@@ -87,6 +87,10 @@
 	var dpr = 1;
 	var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 	var cardVarsTimer = 0;
+	var snowTargets = [];
+	var snowGeoTs = 0;
+	var snowMeltTs = 0;
+	var snowFlushTs = 0;
 
 	/* ------------------------------------------------------------------
 	 * Randomised per-card decoration (snow pile, leaf position, petal tilt)
@@ -103,19 +107,41 @@
 			'#maincontent .maf-card, #maincontent .maf-kpi, ' +
 			'#maincontent .fcm-card, #maincontent .ikuai-card'
 		);
+		snowTargets = [];
 		for (var i = 0; i < cards.length; i++) {
 			var el = cards[i];
 			if (theme === 'winter') {
-				el.style.setProperty('--fs-snow-h', rand(4, 7).toFixed(1) + 'px');
-				el.style.setProperty('--fs-snow-dur', rand(24, 38).toFixed(1) + 's');
-				el.style.setProperty('--fs-snow-delay', (-rand(0, 20)).toFixed(1) + 's');
+				// Decoration is initialized once per card element. LuCI dashboard
+				// refreshes mutate DOM constantly; re-randomising here would make
+				// the snow border jump every time a number updates.
+				if (el.__fsSnowInit !== true) {
+					el.__fsSnowInit = true;
+					el.__fsSnowAcc = 0;
+					el.style.setProperty('--fs-snow-h', '4.0px');
+					el.style.setProperty('--fs-snow-op', '.86');
+					el.style.removeProperty('--fs-snow-dur');
+					el.style.removeProperty('--fs-snow-delay');
+				}
+				var r = el.getBoundingClientRect();
+				if (r.width > 40 && r.height > 20 && r.top > -30 && r.top < height)
+					snowTargets.push({ el: el, left: r.left, right: r.right, top: r.top });
 			} else if (theme === 'autumn') {
-				el.style.setProperty('--fs-leaf-x', rand(66, 92).toFixed(1) + '%');
-				el.style.setProperty('--fs-leaf-rot', rand(-45, 55).toFixed(1) + 'deg');
+				if (el.__fsDecoInit !== 'autumn') {
+					el.__fsDecoInit = 'autumn';
+					el.style.setProperty('--fs-leaf-x', rand(66, 92).toFixed(1) + '%');
+					el.style.setProperty('--fs-leaf-rot', rand(-45, 55).toFixed(1) + 'deg');
+				}
+				el.style.removeProperty('--fs-snow-op');
 			} else if (theme === 'spring') {
-				el.style.setProperty('--fs-deco-rot', rand(-35, 45).toFixed(1) + 'deg');
+				if (el.__fsDecoInit !== 'spring') {
+					el.__fsDecoInit = 'spring';
+					el.style.setProperty('--fs-deco-rot', rand(-35, 45).toFixed(1) + 'deg');
+				}
+				el.style.removeProperty('--fs-snow-op');
 			} else {
+				el.__fsDecoInit = '';
 				el.style.removeProperty('--fs-snow-h');
+				el.style.removeProperty('--fs-snow-op');
 				el.style.removeProperty('--fs-snow-dur');
 				el.style.removeProperty('--fs-snow-delay');
 				el.style.removeProperty('--fs-leaf-x');
@@ -123,6 +149,46 @@
 				el.style.removeProperty('--fs-deco-rot');
 			}
 		}
+		snowGeoTs = snowMeltTs = snowFlushTs = 0;
+	}
+
+	function refreshSnowTargets() {
+		var cards = document.querySelectorAll(
+			'#maincontent .cbi-map, #maincontent .cbi-section, ' +
+			'#maincontent .mf-dashboard .mf-card, #maincontent .mf-card, ' +
+			'#maincontent .maf-card, #maincontent .maf-kpi, ' +
+			'#maincontent .fcm-card, #maincontent .ikuai-card'
+		);
+		var next = [];
+		for (var j = 0; j < cards.length; j++) {
+			var el = cards[j];
+			var r = el.getBoundingClientRect();
+			if (r.width <= 40 || r.height <= 20 || r.top <= -30 || r.top >= height)
+				continue;
+			next.push({ el: el, left: r.left, right: r.right, top: r.top });
+		}
+		snowTargets = next;
+	}
+
+	function flushSnow() {
+		for (var i = 0; i < snowTargets.length; i++) {
+			var el = snowTargets[i].el;
+			var acc = el.__fsSnowAcc || 0;
+			el.style.setProperty('--fs-snow-h', (4 + acc * 7).toFixed(1) + 'px');
+			el.style.setProperty('--fs-snow-op', (.86 + acc * .12).toFixed(2));
+		}
+	}
+
+	function meltSnow() {
+		var n = Math.min(snowTargets.length, 1 + Math.floor(Math.random() * 3));
+		for (var k = 0; k < n; k++) {
+			var t = snowTargets[Math.floor(Math.random() * snowTargets.length)];
+			if (!t) continue;
+			var acc = t.el.__fsSnowAcc || 0;
+			if (acc > 0)
+				t.el.__fsSnowAcc = Math.max(0, acc - rand(.05, .14));
+		}
+		flushSnow();
 	}
 
 	function scheduleDecorate() {
@@ -370,9 +436,21 @@
 		}
 		var dt = lastTs ? Math.min(2.5, (ts - lastTs) / 16.67) : 1;
 		lastTs = ts;
+		if (current === 'winter' && snowTargets.length) {
+			if (!snowGeoTs || ts - snowGeoTs > 2000) {
+				refreshSnowTargets();
+				snowGeoTs = ts;
+			}
+			if (!snowMeltTs || ts - snowMeltTs > 4200) {
+				meltSnow();
+				snowMeltTs = ts;
+			}
+		}
 		ctx.clearRect(0, 0, width, height);
+		var snowDirty = false;
 		for (var i = 0; i < particles.length; i++) {
 			var p = particles[i];
+			var prevY = p.y;
 			p.phase += .035 * dt;
 			p.angle += p.spin * dt;
 			if (p.theme === 'summer') {
@@ -397,6 +475,19 @@
 					p.y = -14;
 					p.x = rand(0, width);
 				}
+				// Flake lands on a card's top edge: slowly grow that card's snow pile.
+				if (p.theme === 'winter' && p.depth > .28 && p.y > prevY && snowTargets.length) {
+					for (var t = 0; t < snowTargets.length; t++) {
+						var box = snowTargets[t];
+						if (prevY <= box.top && p.y >= box.top && p.x >= box.left && p.x <= box.right) {
+							box.el.__fsSnowAcc = Math.min(1, (box.el.__fsSnowAcc || 0) + .07);
+							snowDirty = true;
+							p.y = -12;
+							p.x = rand(0, width);
+							break;
+						}
+					}
+				}
 			}
 			if (p.x < -20) p.x = width + 16;
 			if (p.x > width + 20) p.x = -16;
@@ -406,6 +497,10 @@
 			else if (p.theme === 'summer') drawBubble(p);
 			else if (p.theme === 'winter') drawSnow(p);
 			else drawMote(p);
+		}
+		if (snowDirty && ts - snowFlushTs > 600) {
+			flushSnow();
+			snowFlushTs = ts;
 		}
 		rafId = requestAnimationFrame(step);
 	}

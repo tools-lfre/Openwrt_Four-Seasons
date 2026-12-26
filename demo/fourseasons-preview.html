@@ -190,6 +190,7 @@
 					cardBefore: before.content !== 'none' && parseFloat(before.height) > 0,
 					cardBeforeHeight: parseFloat(before.height),
 					cardAfterHeight: after.content !== 'none' ? parseFloat(after.height) : 0,
+					snowAnimName: before.animationName,
 					snowAnimTransform: (function() {
 						try {
 							for (var s = 0; s < document.styleSheets.length; s++) {

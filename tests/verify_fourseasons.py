@@ -76,13 +76,14 @@ def main():
 
     w = data['themes']['winter']
     winter_ok = (
-        w['cardBeforeHeight'] <= 8
+        w['cardBeforeHeight'] <= 12
         and w['cardAfterHeight'] <= 8
+        and w['snowAnimName'] == 'none'
         and not w['snowAnimTransform']
     )
     print(
         f"  [{'OK' if winter_ok else 'FAIL'}] winter snow cap compact & static: "
-        f"cap={w['cardBeforeHeight']}px icicle={w['cardAfterHeight']}px animTransform={w['snowAnimTransform']}"
+        f"cap={w['cardBeforeHeight']}px icicle={w['cardAfterHeight']}px anim={w['snowAnimName']}"
     )
     if not winter_ok:
         failures.append('winter-snow-cap')

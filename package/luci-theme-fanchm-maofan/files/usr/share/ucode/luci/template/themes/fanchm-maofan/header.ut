@@ -62,7 +62,7 @@
 		{% if (node?.css): %}
 		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}?v=20261225-2140">
 		{% endif %}
-		<link rel="stylesheet" href="{{ media }}/fourseasons.css?v=1.1.2-1">
+		<link rel="stylesheet" href="{{ media }}/fourseasons.css?v=1.3.0-1">
 		{% if (css): %}
 		<style title="text/css">{{ css }}</style>
 		{% endif %}

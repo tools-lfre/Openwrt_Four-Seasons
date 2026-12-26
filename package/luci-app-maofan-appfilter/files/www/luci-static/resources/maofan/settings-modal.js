@@ -41,8 +41,7 @@ var STYLE_TEXT = [
 	'.mf-settings-btn.primary{background:#2b7de9;border-color:#2b7de9;color:#fff}',
 	'.mf-settings-btn.primary:hover{opacity:.9}',
 	'.mf-settings-btn:disabled{opacity:.6;cursor:not-allowed}',
-	'html[data-fs-theme] .mf-settings-dialog{--mf-surface:var(--mf-card);--mf-text:var(--mf-ink);--mf-border:var(--mf-border);--mf-input-bg:var(--mf-card-subtle);--mf-muted:var(--mf-muted)}',
-	'html[data-fs-theme] .mf-settings-btn.primary{background:var(--mf-primary);border-color:var(--mf-primary);color:var(--mf-primary-fg)}'
+	'html[data-darkmode="true"] .mf-settings-dialog{--mf-surface:#1c1f27;--mf-text:#e6eaf2;--mf-border:#343a48;--mf-input-bg:#232730;--mf-muted:#9099ab}'
 ].join('\n');
 
 function ensureStyle() {
@@ -55,8 +54,6 @@ function ensureStyle() {
 }
 
 function getMode() {
-	if (window.FourSeasons && window.FourSeasons.get)
-		return window.FourSeasons.get();
 	try {
 		var m = localStorage.getItem('maofan-mode');
 		return (m === 'light' || m === 'dark') ? m : 'auto';
@@ -66,10 +63,6 @@ function getMode() {
 }
 
 function applyMode(mode) {
-	if (window.FourSeasons && window.FourSeasons.apply) {
-		window.FourSeasons.apply(mode);
-		return;
-	}
 	var sysDark = !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
 	var dark = mode === 'dark' ? true : (mode === 'light' ? false : sysDark);
 	document.documentElement.setAttribute('data-darkmode', String(dark));
@@ -141,18 +134,13 @@ function createModal() {
 	navSelect.appendChild(option('top', '顶部导航栏'));
 
 	var modeSelect = document.createElement('select');
-	modeSelect.appendChild(option('auto', '跟随中国节气（自动选季）'));
+	modeSelect.appendChild(option('auto', '跟随系统'));
 	modeSelect.appendChild(option('light', '浅色模式'));
 	modeSelect.appendChild(option('dark', '深色模式'));
-	modeSelect.appendChild(option('gold', '金边模式'));
-	modeSelect.appendChild(option('spring', '春季主题'));
-	modeSelect.appendChild(option('summer', '夏季主题'));
-	modeSelect.appendChild(option('autumn', '秋季主题'));
-	modeSelect.appendChild(option('winter', '冬季主题'));
 
 	body.appendChild(field('左上角 / 登录页品牌名称', brandInput, '同步修改左上角与左下角设置所显示的品牌名。'));
 	body.appendChild(field('导航布局', navSelect, '切换后保存会自动刷新页面生效。'));
-	body.appendChild(field('界面 / 四季主题', modeSelect, '与左下角主题切换器共用同一设置。'));
+	body.appendChild(field('深浅模式', modeSelect, '与左下角太阳 / 月亮按钮共用同一设置。'));
 
 	var foot = document.createElement('div');
 	foot.className = 'mf-settings-foot';

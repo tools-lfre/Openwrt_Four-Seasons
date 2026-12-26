@@ -6,7 +6,7 @@ PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 PKG_MAINTAINER:=maofan&Fanchmwrt integration
 
-LUCI_TITLE:=Openwrt_Four Seasons (3 UI modes + 4 seasons) theme for MaoFan dashboard
+LUCI_TITLE:=FanchmWrt-style enterprise blue theme for MaoFan dashboard
 LUCI_DEPENDS:=+luci-base
 LUCI_PKGARCH:=all
 

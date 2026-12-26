@@ -14,14 +14,14 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'dist'
-VERSION = '1.6'
-BASE_VERSION = '1.6'
+VERSION = '1.7'
+BASE_VERSION = '1.7'
 BUILD_MTIME = int(time.time())
 
 PACKAGES = {
     'luci-theme-fanchm-maofan': {
         'depends': 'luci-base',
-        'description': 'Openwrt_Four Seasons LuCI theme (3 UI modes + 4 seasonal themes) for MaoFan dashboard',
+        'description': 'FanchmWrt-style enterprise blue LuCI theme for MaoFan dashboard',
         'postinst': (
             '#!/bin/sh\n'
             '[ -n "${IPKG_INSTROOT:-}" ] && exit 0\n'
@@ -172,7 +172,7 @@ def main():
             ],
             'theme': 'iKuai_Openwrt',
             'mediaurlbase': '/luci-static/fanchm-maofan',
-            'notes': 'OP Four Seasons: light/dark/gold modes + spring/summer/autumn/winter themes with DPI application & URL panel',
+            'notes': 'FanchmWrt-style one-click theme with DPI application & URL panel',
         }, ensure_ascii=False, indent=2) + '\n')
     print('Wrote SHA256SUMS.txt and latest.json')
 

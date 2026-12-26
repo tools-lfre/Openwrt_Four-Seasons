@@ -3,7 +3,7 @@
 ## 上游致谢
 
 - **luci-theme-maofan** — https://github.com/tools-lfre/luci-theme-maofan
-  Apache-2.0，Powered by Alin·老张。`package/luci-theme-fanchm-maofan/files/` 内含从上游 Apache-2.0 主题外壳再分发的文件（保留原版权头），仅追加独立的 `fanchm.css` / `fanchm-login.css` / `fourseasons.css` / `fourseasons.js` 皮肤层与模板样式引用，不改动上游仪表盘核心实现。
+  Apache-2.0，Powered by Alin·老张。`package/luci-theme-fanchm-maofan/files/` 内含从上游 Apache-2.0 主题外壳再分发的文件（保留原版权头），仅追加独立的 `fanchm.css` / `fanchm-login.css` 皮肤层与模板样式引用，不改动上游仪表盘核心实现。
 - **OpenWrt / ImmortalWrt LuCI** — https://github.com/openwrt/luci
   保留 `luci-theme-bootstrap` 底层兼容样式与署名。
 - **FanchmWrt** — https://github.com/fanchmwrt/fanchmwrt

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Openwrt_Four Seasons · OP四季主题 one-click installer
+# iKuai_Openwrt · FanchmWrt-style LuCI theme one-click installer
 # Compatible with OpenWrt / ImmortalWrt 23.05 / 24.10 (opkg) and 25.12+ (apk)
 # Usage:
 #   sh -c 'for u in "https://raw.githubusercontent.com/tools-lfre/Openwrt_Four-Seasons/main/install.sh?v=1.0" "https://gh-proxy.com/https://raw.githubusercontent.com/tools-lfre/Openwrt_Four-Seasons/main/install.sh?v=1.0" "https://cdn.jsdelivr.net/gh/tools-lfre/Openwrt_Four-Seasons@main/install.sh"; do s=$(curl -fsSL -m 10 "$u") || continue; case "$s" in *DEFAULT_VER=\"1.0\"*) printf "%s\n" "$s"; exit 0;; esac; done; echo "echo Download failed; exit 1"' | sh
@@ -9,7 +9,7 @@ REPO="${REPO:-tools-lfre/Openwrt_Four-Seasons}"
 # DEFAULT_VER is the handshake token checked by the one-line installer command.
 # PKG_VERSION is the actual package version so upgrades always replace files.
 DEFAULT_VER="1.0"
-PKG_VERSION="1.6"
+PKG_VERSION="1.7"
 META_URL=""
 BASE_URL="${BASE_URL:-}"
 MAOFAN_INSTALLER="${MAOFAN_INSTALLER:-https://raw.githubusercontent.com/tools-lfre/luci-theme-maofan/main/install.sh}"
@@ -23,15 +23,15 @@ TMP_DIR=""
 PREFERRED_CHANNEL=""
 FETCH_TOOL=""
 
-log()  { printf '[Openwrt_Four Seasons] %s\n' "$*"; }
-warn() { printf '[Openwrt_Four Seasons] 注意：%s\n' "$*" >&2; }
-die()  { printf '[Openwrt_Four Seasons] 错误：%s\n' "$*" >&2; exit 1; }
+log()  { printf '[iKuai_Openwrt] %s\n' "$*"; }
+warn() { printf '[iKuai_Openwrt] 注意：%s\n' "$*" >&2; }
+die()  { printf '[iKuai_Openwrt] 错误：%s\n' "$*" >&2; exit 1; }
 cleanup() { [ -n "${TMP_DIR:-}" ] && [ -d "$TMP_DIR" ] && rm -rf "$TMP_DIR"; }
 trap cleanup EXIT INT TERM
 
 usage() {
 	cat <<'EOF'
-Openwrt_Four Seasons · OP四季主题一键安装脚本
+iKuai_Openwrt · FanchmWrt 风格主题一键安装脚本
 
 用法: sh install.sh [选项]
 
@@ -237,7 +237,7 @@ detect_version() {
 
 VERSION="${REQ_VER:-$(detect_version)}"
 PKG_VER="$VERSION"
-log "准备安装 Openwrt_Four Seasons ${PKG_VER}（包管理器：${PKG_MGR}，下载工具：${FETCH_TOOL}）"
+log "准备安装 iKuai_Openwrt ${PKG_VER}（包管理器：${PKG_MGR}，下载工具：${FETCH_TOOL}）"
 
 ensure_base() {
 	[ "$SKIP_BASE" -eq 1 ] && { log "已按 --skip-base 跳过 MaoFan 基础检测"; return 0; }
@@ -450,40 +450,22 @@ if [ "$AUTO_ENABLE" -eq 1 ] && command -v uci >/dev/null 2>&1; then
 	uci set luci.themes.iKuai_Openwrt='/luci-static/fanchm-maofan'
 	uci set luci.main.mediaurlbase='/luci-static/fanchm-maofan'
 	uci commit luci
-
-	# Chinese solar-term seasons (四立) evaluated in Asia/Shanghai:
-	# 立春 0204, 立夏 0505, 立秋 0807, 立冬 1107.
-	cn_date="$(TZ=Asia/Shanghai date +%Y-%m-%d 2>/dev/null || date +%Y-%m-%d)"
-	cn_md="$(TZ=Asia/Shanghai date +%m%d 2>/dev/null || date +%m%d)"
-	cn_num="$(printf '%s' "$cn_md" | sed 's/^0*//')"
-	if [ "${cn_num:-0}" -ge 204 ] && [ "${cn_num:-0}" -lt 505 ] 2>/dev/null; then
-		FS_SEASON="spring"
-	elif [ "${cn_num:-0}" -ge 505 ] && [ "${cn_num:-0}" -lt 807 ] 2>/dev/null; then
-		FS_SEASON="summer"
-	elif [ "${cn_num:-0}" -ge 807 ] && [ "${cn_num:-0}" -lt 1107 ] 2>/dev/null; then
-		FS_SEASON="autumn"
-	else
-		FS_SEASON="winter"
-	fi
-
-	touch /etc/config/maofan
-	uci set maofan.main='main' 2>/dev/null || true
-	uci set maofan.main.fs_theme="$FS_SEASON" 2>/dev/null || true
-	uci set maofan.main.fs_auto_rev='2' 2>/dev/null || true
 	# Brand title uses maofan.main.brand_title as the single source of truth,
 	# so the gear settings panel and the top-left wordmark always stay in sync.
 	cur_brand="$(uci -q get maofan.main.brand_title || true)"
 	if [ -z "$cur_brand" ] || [ "$cur_brand" = '智能组网硬件载体CPE' ] || [ "$cur_brand" = 'FanchmWrt' ]; then
+		touch /etc/config/maofan
+		uci set maofan.main='main' 2>/dev/null || true
 		uci set maofan.main.brand_title='极速互联-CPE' 2>/dev/null || true
+		uci commit maofan 2>/dev/null || true
 	fi
-	uci commit maofan 2>/dev/null || true
 	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache
-	log "已自动启用 OP四季主题（按中国节气 ${cn_date} 默认：${FS_SEASON}）"
+	log "已自动启用 iKuai_Openwrt 主题"
 fi
 
 lan_ip="$(uci -q get network.lan.ipaddr 2>/dev/null | awk '{print $1}' | cut -d/ -f1 || true)"
 log "=============================================="
-log "Openwrt_Four Seasons ${PKG_VER} 安装完成！"
+log "iKuai_Openwrt ${PKG_VER} 安装完成！"
 if [ -n "$lan_ip" ]; then
 	log "管理页面：http://${lan_ip}/cgi-bin/luci/"
 fi

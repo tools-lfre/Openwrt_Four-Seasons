@@ -1,11 +1,11 @@
 {
-  "version": "1.6",
+  "version": "1.7",
   "release": 1,
-  "package_version": "1.6",
+  "package_version": "1.7",
   "updated": "2026-12-26",
   "packages": [
-    "luci-theme-fanchm-maofan_1.6_all.ipk",
-    "luci-app-maofan-appfilter_1.6_all.ipk"
+    "luci-theme-fanchm-maofan_1.7_all.ipk",
+    "luci-app-maofan-appfilter_1.7_all.ipk"
   ],
   "base_packages": [
     "maofan-data",
@@ -14,5 +14,5 @@
   ],
   "theme": "iKuai_Openwrt",
   "mediaurlbase": "/luci-static/fanchm-maofan",
-  "notes": "OP Four Seasons: light/dark/gold modes + spring/summer/autumn/winter themes with DPI application & URL panel"
+  "notes": "FanchmWrt-style one-click theme with DPI application & URL panel"
 }

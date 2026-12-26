@@ -1,6 +1,7 @@
-# Openwrt_Four Seasons（OP四季主题）
+# Openwrt_Four Seasons
 
 > 仓库：`https://github.com/tools-lfre/Openwrt_Four-Seasons`（由 `tools-lfre/iKuai_Openwrt` 复制并独立演进而来，保留上游致谢与 Apache-2.0 许可；内部 LuCI 主题键仍为 `iKuai_Openwrt`，确保与既有安装/升级链路兼容）
+> 界面已回退至上游 `iKuai_Openwrt` 原版视觉（v1.7 起）：移除全部四季叠加层、粒子、积雪与左侧切换面板，仅保留一键安装入口与系统主题下拉；数据展示完全由原版主题/仪表盘 CSS 负责。
 
 将 [luci-theme-maofan](https://github.com/tools-lfre/luci-theme-maofan) 的现代极简主题与家庭网络仪表盘，同 [FanchmWrt](https://github.com/fanchmwrt/fanchmwrt) / [OpenAppFilter (OAF)](https://openappfilter.com/) 的 DPI 应用识别、访问 URL 与上网行为记录整合。
 
@@ -15,29 +16,11 @@
 
 ---
 
-## OP 四季主题（3 界面模式 + 4 季节主题）
+## 界面与主题说明
 
-在左侧栏底部「调色盘」按钮（登录页右上角同样提供）或左下角齿轮「主题与仪表盘设置」中切换，**选择面板从左侧栏底部向上弹出**，不遮挡右侧数据区；选择会自动保存到浏览器 `localStorage`，刷新与登录页保持一致。浅色 / 深色快捷按钮与设置弹窗共用同一状态源 `html[data-fs-theme]`。
+界面遵循数据优先原则，完整沿用上游 `iKuai_Openwrt` / `FanchmWrt` 风格主题与仪表盘渲染：不叠加季节装饰、不覆盖卡片边框与阴影、不监听遥测刷新 DOM、不引入额外粒子画布或定时动画。系统主题下拉保留 `iKuai_Openwrt`，一键安装脚本会自动启用该主题并清理 LuCI 模板缓存。
 
-**安装即按中国节气自动选季**：一键安装时按 `Asia/Shanghai` 时钟与「四立」（立春 2/4、立夏 5/5、立秋 8/7、立冬 11/7）计算当前季节并写入 `maofan.main.fs_theme`，首屏无闪烁直接呈现对应季节（例如 12 月 27 日为冬季）。手动选择后记住偏好；面板内「跟随中国节气」可随时恢复自动。
-
-| 分类 | 主题 | 视觉与动效 |
-|---|---|---|
-| 界面模式 | 浅色 | 柔和白、浅灰、米白与低饱和辅助色，明亮通透、层次清晰 |
-| 界面模式 | 深色 | Linear 风格炭黑 / 墨黑基底、1px 镜面高光描边与低饱和靛蓝点缀 |
-| 界面模式 | 金边 | 香槟金 / 玫瑰金 / 古铜金 / 浅金 / 深金层次，暖金渐变、金属光泽流光、统一金色边框与按钮 |
-| 四季主题 | 春 | **绯樱翠影**：深翡翠墨绿舞台 + 高饱和绯樱 / 嫩芽极光、露水与醒目樱粉花瓣 |
-| 四季主题 | 夏 | **深海晴光**：深海蓝舞台 + 青碧 / 阳光金光场、晶莹水珠、涟漪与发光气泡 |
-| 四季主题 | 秋 | **枫焰琥珀**：深焦糖棕舞台 + 枫红 / 焦糖橙光场与高饱和枫叶 |
-| 四季主题 | 冬 | **Arctic Aurora**：午夜靛蓝极光舞台 + 三层景深六角雪花，纯白雪花与深色背景形成强对比 |
-
-**数据优先原则（v1.6 起）**：仪表盘数据卡片与图表完全沿用原版渲染——不添加 `::before/::after` 季节装饰、不覆盖卡片边框与阴影、不改写 `.ikuai-home` / `.fcm-dash` 令牌、不写卡片内联样式、不用 `MutationObserver` 监听遥测刷新；粒子画布与氛围层位于内容下层（`z-index: -1`）并节流至约 20fps，为数据刷新留足 CPU 余量。四季氛围体现在侧栏、顶栏、背景光场与背景粒子。
-
-实现位于独立叠加层，不改动上游 CSS：
-
-- `package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.css`：7 套完整令牌（含登录页 `--fwx-login-*`）、背景光场与细颗粒光场、左侧栏弹出面板（Liquid Glass 质感）、移动端头部主题适配与减少动效降级。
-- `package/luci-theme-fanchm-maofan/files/www/luci-static/fanchm-maofan/fourseasons.js`：中国节气判定、主题状态机、切换器渲染/事件/状态三件套与单画布景深粒子引擎（页面隐藏自动暂停，尊重 `prefers-reduced-motion`）。
-- 预览与验证：`demo/fourseasons-preview.html`、`tests/verify_fourseasons.py`（无头浏览器渲染测量 7 套主题的对比度、几何边界、卡片原版一致性、粒子层级、左侧弹窗位置、9 个节气边界日期、切换器状态、120 次快速切换、125 张卡片、移动端与减少动效场景）。
+如需回退到此前任一版本，可使用 Git 基线标签 `baseline/op-four-seasons-v1.0` ~ `baseline/op-four-seasons-v1.6`。
 
 ---
 
